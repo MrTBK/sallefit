@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SalleFit — Project Presentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Nunito:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #f7f6f2;
+  --ink: #111110;
+  --red: #ff3300;
+  --muted: #5f5f5a;
+  --hair: rgba(17, 17, 16, 0.22);
+  --font-display: 'Archivo', sans-serif;
+  --font-body: 'Nunito', sans-serif;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   Slides are authored at 1920×1080 and scaled as a whole.
+   =========================================== */
+
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .deck-controls {
+        display: none !important;
+    }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+body { background: var(--paper); }
+.slide { background: var(--paper); font-family: var(--font-body); color: var(--ink); }
+
+/* Swiss grid scaffold */
+.grid-lines {
+  position: absolute; inset: 0;
+  background-image: repeating-linear-gradient(to right, transparent 0 191px, rgba(17,17,16,0.07) 191px 192px);
+  pointer-events: none;
+}
+.topbar {
+  position: absolute; left: 96px; right: 96px; top: 74px;
+  display: flex; justify-content: space-between; align-items: baseline;
+  font-size: 17px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase;
+}
+.topbar span:last-child { color: var(--muted); font-weight: 400; letter-spacing: 0.14em; }
+
+.title-mask { position: absolute; left: 90px; top: 286px; overflow: hidden; padding-bottom: 12px; }
+.title {
+  font-family: var(--font-display); font-weight: 800; font-size: 276px; line-height: 0.86;
+  letter-spacing: -0.058em; margin-left: -10px; white-space: nowrap;
+}
+.title em { font-style: normal; }
+
+.red-block {
+  position: absolute; right: 118px; top: 270px; width: 330px; height: 330px;
+  background: var(--red); transform-origin: bottom left;
+}
+.red-block::after {
+  content: ''; position: absolute; inset: 26px;
+  border: 1px solid rgba(247, 246, 242, 0.55);
+}
+.red-block span {
+  position: absolute; right: 26px; bottom: 18px;
+  font-family: var(--font-display); font-weight: 600; font-size: 15px;
+  letter-spacing: 0.18em; color: var(--paper);
+}
+
+.rule { position: absolute; left: 100px; top: 690px; width: 68px; height: 7px; background: var(--red); transform-origin: left; }
+.subtitle {
+  position: absolute; left: 96px; top: 728px; width: 620px;
+  font-size: 35px; font-weight: 400; line-height: 1.42; color: #2b2b27;
+}
+.meta {
+  position: absolute; left: 96px; top: 872px;
+  font-size: 17px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase;
+}
+.meta i { font-style: normal; color: var(--red); padding: 0 13px; }
+.foot-rule { position: absolute; left: 96px; right: 96px; top: 958px; height: 1px; background: var(--hair); }
+.foot {
+  position: absolute; left: 96px; right: 96px; top: 982px;
+  display: flex; justify-content: space-between;
+  font-size: 15px; color: var(--muted); letter-spacing: 0.04em;
+}
+.foot b { font-weight: 600; color: var(--ink); letter-spacing: 0.14em; text-transform: uppercase; font-size: 14px; }
+
+/* Motion */
+.reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
+.visible .reveal { opacity: 1; transform: none; }
+.title { transform: translateY(105%); transition: transform 1s var(--ease); }
+.visible .title { transform: none; }
+.red-block { opacity: 0; transform: scale(.88) rotate(-3deg); transition: opacity .5s var(--ease), transform .8s var(--ease); }
+.visible .red-block { opacity: 1; transform: none; }
+.rule { transform: scaleX(0); transition: transform .8s .45s var(--ease); }
+.visible .rule { transform: scaleX(1); }
+.visible .topbar { transition-delay: .05s; }
+.visible .subtitle { transition-delay: .5s; }
+.visible .meta { transition-delay: .62s; }
+.visible .foot, .visible .foot-rule { transition-delay: .74s; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal, .title, .red-block, .rule { transition: none !important; opacity: 1 !important; transform: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="deck-viewport">
+  <main class="deck-stage" id="deckStage">
+    <section class="slide active visible">
+      <div class="grid-lines"></div>
+      <div class="topbar"><span>Project presentation</span><span>SalleFit / 2026</span></div>
+
+      <div class="title-mask"><h1 class="title reveal">SalleFit</h1></div>
+      <div class="red-block reveal"><span>01 &nbsp;/&nbsp; 11</span></div>
+
+      <div class="rule"></div>
+      <p class="subtitle reveal">A digital platform for gym members and gym operations.</p>
+      <p class="meta reveal">Functional scope<i>/</i>MVP requirements<i>/</i>User journeys</p>
+
+      <div class="foot-rule"></div>
+      <div class="foot reveal">
+        <span>Based on the SALLEFIT Jira project backlog</span>
+        <b>Memberships · Classes · Occupancy</b>
+      </div>
+    </section>
+  </main>
+</div>
+<script>
+(function () {
+  const stage = document.getElementById('deckStage');
+  const scale = () => {
+    const f = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    stage.style.transform = `translate(${(window.innerWidth - 1920 * f) / 2}px, ${(window.innerHeight - 1080 * f) / 2}px) scale(${f})`;
+  };
+  window.addEventListener('resize', scale);
+  scale();
+})();
+</script>
+</body>
+</html>

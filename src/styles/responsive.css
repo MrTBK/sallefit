@@ -1,0 +1,605 @@
+/* Responsive layout */
+@media (max-width: 1080px) {
+  .hero__grid {
+    gap: 44px;
+  }
+
+  .journey {
+    gap: 56px;
+  }
+}
+
+@media (max-width: 980px) {
+  .site-nav {
+    display: none;
+  }
+
+  .site-header__actions {
+    margin-left: auto;
+  }
+
+  .hero {
+    padding: 60px 0 74px;
+  }
+
+  .hero__grid {
+    grid-template-columns: 1fr;
+    gap: 44px;
+  }
+
+  .hero__copy {
+    max-width: 640px;
+  }
+
+  .hero h1 {
+    max-width: 15ch;
+  }
+
+  .hero-visual {
+    width: 100%;
+    max-width: 560px;
+  }
+
+  .section {
+    padding: 70px 0;
+  }
+
+  .section-head {
+    display: block;
+  }
+
+  .section-head p {
+    margin-top: 14px;
+  }
+
+  .module-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .module {
+    padding: 0;
+  }
+
+  .module + .module {
+    margin-top: 30px;
+    padding-top: 30px;
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+
+  .module > p {
+    max-width: 62ch;
+  }
+
+  .journey {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .journey__intro p {
+    max-width: 56ch;
+  }
+
+  .staff-band {
+    padding: 70px 0;
+  }
+
+  .staff-band__grid {
+    grid-template-columns: 1fr;
+    gap: 48px;
+  }
+
+  .staff-preview {
+    max-width: 580px;
+  }
+
+  .cta__inner {
+    display: block;
+  }
+
+  .cta__actions {
+    margin-top: 22px;
+  }
+
+  .auth__grid {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+
+  .auth__form {
+    max-width: 520px;
+    padding-top: 0;
+  }
+
+  .auth__aside {
+    max-width: 560px;
+  }
+
+  .auth__aside--register {
+    align-self: auto;
+  }
+
+  .app-shell {
+    display: block;
+  }
+
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 60;
+    width: 280px;
+    transform: translateX(-100%);
+    transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .sidebar.is-open {
+    transform: none;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .sidebar__close {
+    display: grid;
+  }
+
+  .sidebar-scrim.is-visible {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    background: rgba(7, 22, 18, 0.5);
+    backdrop-filter: blur(2px);
+  }
+
+  .mobile-bar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: 60px;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(244, 246, 242, 0.92);
+    backdrop-filter: blur(10px);
+  }
+
+  .mobile-bar__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .app-content {
+    width: calc(100% - 48px);
+    padding: 30px 0 44px;
+  }
+
+  .app-footer {
+    width: calc(100% - 48px);
+  }
+
+  .class-detail,
+  .plan-detail {
+    grid-template-columns: 1fr;
+  }
+
+  .booking-panel,
+  .confirm-panel {
+    position: static;
+  }
+
+  .occ-layout,
+  .staff-occ-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stat-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .staff-dash .pending-panel,
+  .staff-dash .occupancy-quick,
+  .staff-dash .today-panel,
+  .staff-dash .secondary-panel {
+    grid-column: span 12;
+  }
+}
+
+@media (max-width: 820px) {
+  .dash-grid .membership-panel,
+  .dash-grid .occupancy-card,
+  .dash-grid .next-class,
+  .dash-grid .quick-panel {
+    grid-column: span 12;
+  }
+
+  .plan-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .plan-card--featured {
+    box-shadow: none;
+  }
+
+  .plan-card__tagline {
+    min-height: 0;
+  }
+
+  .active-plan {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  .active-plan__facts {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 20px 32px;
+    padding-left: 0;
+    padding-top: 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    border-left: 0;
+  }
+
+  .active-plan__facts > div {
+    min-width: 120px;
+  }
+
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .page-header__actions {
+    width: 100%;
+  }
+
+  .site-footer__inner {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .site-footer__note {
+    grid-column: 1 / -1;
+  }
+
+  .cta__inner {
+    display: block;
+  }
+
+  .table-toolbar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 720px) {
+  .container {
+    width: calc(100% - 32px);
+  }
+
+  .site-header__inner {
+    width: calc(100% - 32px);
+    height: 64px;
+    gap: 16px;
+  }
+
+  .site-header__actions .btn--ghost {
+    display: none;
+  }
+
+  .site-header__back {
+    font-size: 13px;
+  }
+
+  .hero {
+    padding: 46px 0 60px;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.3rem, 9vw, 3rem);
+  }
+
+  .lede {
+    font-size: 15.5px;
+  }
+
+  .hero__actions .btn {
+    width: 100%;
+  }
+
+  .hero-float {
+    display: none;
+  }
+
+  .hero-panel {
+    padding: 28px 20px 22px;
+  }
+
+  .section {
+    padding: 56px 0;
+  }
+
+  .section-head {
+    margin-bottom: 32px;
+  }
+
+  .section-head h2 {
+    font-size: 1.9rem;
+  }
+
+  .staff-band {
+    padding: 56px 0;
+  }
+
+  .staff-preview__panel--occ {
+    width: 100%;
+  }
+
+  .scope-strip__inner {
+    display: block;
+  }
+
+  .scope-strip__inner svg {
+    margin-bottom: 6px;
+  }
+
+  .cta {
+    padding: 48px 0;
+  }
+
+  .cta__actions .btn {
+    width: 100%;
+  }
+
+  .site-footer__inner {
+    grid-template-columns: 1fr;
+    gap: 26px;
+  }
+
+  .auth {
+    padding: 36px 0 56px;
+  }
+
+  .auth__aside {
+    padding: 24px;
+  }
+
+  .app-content {
+    width: calc(100% - 32px);
+    padding: 24px 0 40px;
+  }
+
+  .app-footer {
+    width: calc(100% - 32px);
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .page-header {
+    margin-bottom: 22px;
+  }
+
+  .page-header h1 {
+    font-size: 1.7rem;
+  }
+
+  .panel {
+    padding: 20px;
+  }
+
+  .membership-panel {
+    min-height: 0;
+  }
+
+  .membership-panel__meta {
+    margin-top: 20px;
+  }
+
+  .next-class__body {
+    flex-wrap: wrap;
+  }
+
+  .next-class__body .badge {
+    order: 3;
+  }
+
+  .next-class__empty {
+    flex-wrap: wrap;
+  }
+
+  .class-row {
+    grid-template-columns: 58px minmax(0, 1fr);
+    gap: 9px 14px;
+    padding: 15px 16px;
+  }
+
+  .class-row__avail {
+    grid-column: 2;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+  }
+
+  .class-row__avail .meter {
+    width: 90px;
+    margin: 0;
+  }
+
+  .class-row__avail .badge {
+    margin-bottom: 0;
+  }
+
+  .class-row__avail > span:last-child {
+    display: inline;
+  }
+
+  .class-row__arrow {
+    display: none;
+  }
+
+  .class-row__main p {
+    font-size: 11.5px;
+  }
+
+  .class-meta {
+    gap: 7px 14px;
+  }
+
+  .detail-facts {
+    gap: 12px;
+  }
+
+  .reservation-row {
+    grid-template-columns: 1fr auto;
+    gap: 10px 12px;
+    padding: 15px 16px;
+  }
+
+  .reservation-row__date {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+  }
+
+  .reservation-row__date span {
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 12px;
+  }
+
+  .reservation-row__date strong {
+    margin-top: 0;
+  }
+
+  .reservation-row__main {
+    grid-column: 1;
+  }
+
+  .reservation-row > .badge {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: start;
+    margin-top: 3px;
+  }
+
+  .reservation-row > svg {
+    display: none;
+  }
+
+  .request-row {
+    flex-wrap: wrap;
+  }
+
+  .request-row__link {
+    margin-left: 55px;
+  }
+
+  .payment-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .stat-grid {
+    gap: 12px;
+  }
+
+  .stat {
+    padding: 15px;
+  }
+
+  .stat__value {
+    font-size: 25px;
+  }
+
+  .occ-form__row {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .occ-form__row .btn {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .occ-facts {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .today-list li {
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+  }
+
+  .today-list li .badge {
+    display: none;
+  }
+
+  .segmented {
+    width: 100%;
+  }
+
+  .segmented button {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .toast-region {
+    right: 16px;
+    bottom: 16px;
+    width: calc(100vw - 32px);
+  }
+}
+
+@media (max-width: 520px) {
+  .stat-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .plan-detail__main {
+    padding: 22px;
+  }
+
+  .benefit-list {
+    grid-template-columns: 1fr;
+  }
+
+  .occ-hero {
+    padding: 24px 20px;
+  }
+
+  .occ-hero__number strong {
+    font-size: 4rem;
+  }
+
+  .occ-hero__head {
+    align-items: flex-start;
+  }
+
+  .active-plan {
+    padding: 22px;
+  }
+
+  .active-plan h2 {
+    font-size: 27px;
+  }
+
+  .page-header__actions .btn {
+    flex: 1;
+  }
+
+  .class-row__title .badge {
+    display: none;
+  }
+
+  .notfound__code {
+    font-size: 70px;
+  }
+}
