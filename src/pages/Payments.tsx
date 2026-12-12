@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { CreditCard, Info, Wallet } from 'lucide-react'
+import { Check, CreditCard, Info, Wallet, X } from 'lucide-react'
 import { Badge, EmptyState, PageHeader } from '../components/ui'
 import { useApp } from '../store/AppStore'
+import { useToast } from '../components/Toast'
 import { filterPayments, totalUnpaid } from '../lib/domain'
-import { formatDate, formatMoney } from '../lib/format'
+import { formatDate, formatDateTime, formatMoney } from '../lib/format'
 import type { PaymentFilter } from '../types'
 
 const filters: { id: PaymentFilter; label: string }[] = [
@@ -13,21 +14,99 @@ const filters: { id: PaymentFilter; label: string }[] = [
 ]
 
 export function Payments() {
-  const { state } = useApp()
+  const { state, actions } = useApp()
+  const { push } = useToast()
   const [filter, setFilter] = useState<PaymentFilter>('all')
   const rows = filterPayments(state.payments, filter)
   const pendingRows = state.payments.filter((p) => p.status === 'pending')
   const paid = state.payments.filter((p) => p.status === 'paid')
+  const pendingRequests = state.requests
+    .filter((r) => r.status === 'pending')
+    .sort((a, b) => b.requestedAt.localeCompare(a.requestedAt))
 
   const countFor = (id: PaymentFilter) =>
     id === 'all' ? state.payments.length : state.payments.filter((p) => p.status === id).length
 
+  const handleDecision = (requestId: string, decision: 'approved' | 'rejected') => {
+    const result = actions.decideRequest(requestId, decision)
+    if (!result.ok) {
+      push('error', 'Could not update request', result.error)
+      return
+    }
+    push(
+      decision === 'approved' ? 'success' : 'info',
+      decision === 'approved' ? 'Membership approved.' : 'Request declined.',
+      decision === 'approved'
+        ? 'Plan activated and pending payment added to the ledger.'
+        : 'Member request marked as not approved.',
+    )
+  }
+
+  const handleMarkPaid = (paymentId: string) => {
+    const result = actions.markPaid(paymentId)
+    if (!result.ok) {
+      push('error', 'Update failed', result.error)
+      return
+    }
+    push('success', 'Payment recorded as paid.')
+  }
+
   return (
     <div className="page">
       <PageHeader
-        title="Payments"
-        description="Recorded member payments. Pending rows are highlighted for follow-up."
+        title="Billing & requests"
+        description="Approve pending membership requests and settle front-desk payments."
       />
+
+      {pendingRequests.length > 0 ? (
+        <section aria-labelledby="pending-requests-heading">
+          <div className="section-heading-row">
+            <h2 id="pending-requests-heading">Pending membership requests</h2>
+            <Badge tone="warning">{pendingRequests.length} awaiting review</Badge>
+          </div>
+          <div className="request-queue">
+            {pendingRequests.map((request) => {
+              const member = state.users.find((u) => u.id === request.memberId)
+              const plan = state.plans.find((p) => p.id === request.planId)
+              return (
+                <div key={request.id} className="request-queue__item">
+                  <div className="request-queue__who">
+                    <span className="member-cell__avatar" aria-hidden>
+                      {member?.name.slice(0, 1) ?? '?'}
+                    </span>
+                    <div>
+                      <strong>
+                        {member?.name ?? 'Member'} · {plan?.name ?? 'Plan'} ({plan ? formatMoney(plan.price) : ''})
+                      </strong>
+                      <span>
+                        {member?.email ?? ''} · Requested {formatDateTime(request.requestedAt)}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="request-queue__actions">
+                    <button
+                      type="button"
+                      className="btn btn--secondary btn--sm"
+                      onClick={() => handleDecision(request.id, 'rejected')}
+                    >
+                      <X size={15} aria-hidden />
+                      Decline
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn--primary btn--sm"
+                      onClick={() => handleDecision(request.id, 'approved')}
+                    >
+                      <Check size={15} aria-hidden />
+                      Approve
+                    </button>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </section>
+      ) : null}
 
       <div className="payment-summary">
         <div>
@@ -45,7 +124,7 @@ export function Payments() {
             <CreditCard size={18} aria-hidden />
           </span>
           <div>
-            <span>Recorded as paid</span>
+            <span>Settled as paid</span>
             <strong>{formatMoney(paid.reduce((sum, p) => sum + p.amount, 0))}</strong>
           </div>
           <Badge tone="success">{paid.length} paid</Badge>
@@ -87,6 +166,9 @@ export function Payments() {
                   Amount
                 </th>
                 <th scope="col">Status</th>
+                <th scope="col" className="num">
+                  Action
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -115,6 +197,19 @@ export function Payments() {
                           {payment.status === 'paid' ? 'Paid' : 'Pending'}
                         </Badge>
                       </td>
+                      <td className="table-action-cell">
+                        {payment.status === 'pending' ? (
+                          <button
+                            type="button"
+                            className="btn btn--primary btn--sm"
+                            onClick={() => handleMarkPaid(payment.id)}
+                          >
+                            Mark paid
+                          </button>
+                        ) : (
+                          <span style={{ color: 'var(--faint)', fontSize: 12 }}>Settled</span>
+                        )}
+                      </td>
                     </tr>
                   )
                 })}
@@ -126,8 +221,8 @@ export function Payments() {
       <div className="info-block">
         <Info size={18} aria-hidden />
         <p>
-          This screen monitors payment records only. SalleFit does not process card payments or
-          connect to a payment gateway in this prototype.
+          Payments are settled at reception by card or SEPA transfer and marked paid here once
+          confirmed.
         </p>
       </div>
     </div>

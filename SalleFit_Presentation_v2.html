@@ -1,0 +1,2703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SalleFit — University Project Presentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* === DESIGN TOKENS === */
+:root {
+  --stage-bg: #dbe7f0;
+  --slide-bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-tint: #f1f6fb;
+  --navy: #0f2342;
+  --navy-mid: #1e3a5f;
+  --text: #162b49;
+  --muted: #526580;
+  --faint: #7c8ea6;
+  --teal: #0d9488;
+  --teal-dark: #0f766e;
+  --turquoise: #14b8a6;
+  --teal-soft: rgba(13, 148, 136, 0.1);
+  --teal-border: rgba(13, 148, 136, 0.25);
+  --blue: #2563eb;
+  --blue-soft: rgba(37, 99, 235, 0.08);
+  --amber: #b45309;
+  --amber-soft: #fef3c7;
+  --red: #b91c1c;
+  --red-soft: #fee2e2;
+  --line: #dbe4ee;
+  --line-strong: #c2d1e0;
+  --shadow-sm: 0 8px 24px -14px rgba(15, 35, 66, 0.16);
+  --shadow-md: 0 22px 48px -22px rgba(15, 35, 66, 0.22);
+  --shadow-lg: 0 36px 80px -32px rgba(15, 35, 66, 0.28);
+
+  --font-display: 'Sora', sans-serif;
+  --font-body: 'Plus Jakarta Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-normal: 0.55s;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* === FIXED 16:9 STAGE: MANDATORY BASE STYLES === */
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   Slides are authored at 1920×1080 and scaled as a whole.
+   =========================================== */
+
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .deck-controls,
+    .notes-drawer,
+    .edit-hotzone,
+    .edit-toggle {
+        display: none !important;
+    }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+/* === SLIDE BASE & ATMOSPHERE === */
+.slide {
+  padding: 58px 96px 96px;
+  font-family: var(--font-body);
+  color: var(--text);
+  background:
+    radial-gradient(58% 72% at 96% 6%, rgba(20, 184, 166, 0.11) 0%, rgba(248, 250, 252, 0) 68%),
+    radial-gradient(48% 58% at 6% 96%, rgba(37, 99, 235, 0.07) 0%, rgba(248, 250, 252, 0) 70%),
+    linear-gradient(180deg, #ffffff 0%, #f5f9fd 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.slide--closing {
+  background:
+    radial-gradient(60% 70% at 88% 12%, rgba(20, 184, 166, 0.22) 0%, rgba(15, 35, 66, 0) 68%),
+    linear-gradient(145deg, #0f2342 0%, #153159 55%, #0c2c3c 100%);
+  color: #f8fafc;
+}
+
+/* === REVEAL ANIMATIONS === */
+.reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity var(--duration-normal) var(--ease-out-expo),
+    transform var(--duration-normal) var(--ease-out-expo);
+}
+.slide.visible .reveal {
+  opacity: 1;
+  transform: translateY(0);
+}
+.d1 { transition-delay: 0.07s; }
+.d2 { transition-delay: 0.14s; }
+.d3 { transition-delay: 0.21s; }
+.d4 { transition-delay: 0.28s; }
+
+/* === SHARED SLIDE HEADER & FOOTER === */
+.slide-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 40px;
+}
+
+.slide-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 16px;
+  border-radius: 8px;
+  background: var(--teal-soft);
+  color: var(--teal-dark);
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+.slide-title {
+  font-family: var(--font-display);
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--navy);
+}
+
+.slide-lead {
+  margin-top: 14px;
+  font-size: 24px;
+  line-height: 1.45;
+  color: var(--muted);
+  max-width: 1180px;
+}
+
+.slide-num-pill {
+  flex: none;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--navy-mid);
+  box-shadow: var(--shadow-sm);
+}
+
+.slide-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  font-size: 16px;
+  color: var(--faint);
+}
+
+.slide-foot-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.slide-foot-brand span { color: var(--teal); }
+
+/* === COMMON CARDS, BADGES & ICONS === */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 32px;
+  box-shadow: var(--shadow-sm);
+}
+
+.card--navy {
+  background: linear-gradient(155deg, #0f2342 0%, #17345e 100%);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #f1f5f9;
+  box-shadow: var(--shadow-md);
+}
+
+.card--teal {
+  background: linear-gradient(160deg, #f0fdfa 0%, #ffffff 100%);
+  border-color: var(--teal-border);
+}
+
+.icon-box {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: var(--teal-soft);
+  color: var(--teal-dark);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.icon-box--blue {
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.icon-box--navy {
+  background: rgba(255, 255, 255, 0.12);
+  color: #5eead4;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.badge--teal { background: var(--teal-soft); color: var(--teal-dark); }
+.badge--blue { background: var(--blue-soft); color: var(--blue); }
+.badge--amber { background: var(--amber-soft); color: var(--amber); }
+.badge--red { background: var(--red-soft); color: var(--red); }
+.badge--navy { background: var(--navy); color: #ffffff; }
+
+.scope-banner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 26px;
+  border-radius: 14px;
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  color: var(--navy);
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.scope-banner--warn {
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #78350f;
+}
+
+/* === SLIDE 1: COVER === */
+.cover-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.logo-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+}
+.logo-mark {
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--teal) 0%, var(--navy) 100%);
+  display: grid;
+  place-items: center;
+  color: #ffffff;
+  box-shadow: 0 12px 26px -8px rgba(13, 148, 136, 0.45);
+}
+.logo-text {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--navy);
+}
+.logo-text span { color: var(--teal); }
+.context-chip {
+  padding: 12px 24px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--navy-mid);
+  box-shadow: var(--shadow-sm);
+}
+.cover-main {
+  display: grid;
+  grid-template-columns: 0.96fr 1.04fr;
+  gap: 72px;
+  align-items: center;
+}
+.cover-title {
+  font-family: var(--font-display);
+  font-size: 122px;
+  font-weight: 800;
+  line-height: 0.96;
+  letter-spacing: -0.04em;
+  color: var(--navy);
+}
+.cover-subtitle {
+  margin-top: 24px;
+  font-size: 34px;
+  font-weight: 500;
+  line-height: 1.38;
+  color: var(--muted);
+  max-width: 680px;
+}
+.module-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 36px;
+}
+.module-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 22px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--navy);
+  box-shadow: var(--shadow-sm);
+}
+.module-pill-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--teal);
+}
+.visual-stage { position: relative; }
+.visual-frame {
+  border-radius: 24px;
+  overflow: hidden;
+  border: 1px solid rgba(15, 35, 66, 0.08);
+  box-shadow: var(--shadow-lg);
+  background: #ffffff;
+}
+.visual-frame img {
+  width: 100%;
+  height: 540px;
+  object-fit: cover;
+  display: block;
+}
+.floating-card {
+  position: absolute;
+  left: -34px;
+  bottom: -24px;
+  padding: 22px 28px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+.stat-bit strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--navy);
+}
+.stat-bit span {
+  display: block;
+  margin-top: 2px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.stat-divider {
+  width: 1px;
+  height: 46px;
+  background: var(--line);
+}
+.cover-footer {
+  display: grid;
+  grid-template-columns: 1.85fr 1fr 0.75fr 0.75fr;
+  gap: 28px;
+  padding: 24px 36px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+}
+.footer-label {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--teal-dark);
+}
+.footer-value {
+  margin-top: 6px;
+  font-size: 21px;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+/* === SLIDE 2: PROJECT OVERVIEW === */
+.overview-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 36px;
+  padding: 28px 36px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #0f2342 0%, #163761 100%);
+  color: #ffffff;
+  box-shadow: var(--shadow-md);
+}
+.overview-banner h3 {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+}
+.overview-banner p {
+  margin-top: 6px;
+  font-size: 20px;
+  color: #cbd5e1;
+}
+.overview-pillars {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+  margin-top: 28px;
+}
+.pillar-card {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 36px;
+}
+.pillar-card h3 {
+  font-family: var(--font-display);
+  font-size: 29px;
+  font-weight: 700;
+  color: var(--navy);
+}
+.pillar-card p {
+  font-size: 21px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.pillar-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.pillar-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 19px;
+  font-weight: 500;
+  color: var(--text);
+}
+.pillar-list li::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--teal);
+  flex: none;
+}
+
+/* === SLIDE 3: PROBLEM STATEMENT === */
+.p2s-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.p2s-row {
+  display: grid;
+  grid-template-columns: 1fr 72px 1fr;
+  align-items: center;
+  gap: 16px;
+}
+.p2s-problem,
+.p2s-solution {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 22px 28px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.p2s-problem {
+  border-left: 5px solid #e11d48;
+  background: #fffafb;
+}
+.p2s-solution {
+  border-left: 5px solid var(--teal);
+  background: #f5fdfa;
+}
+.p2s-problem strong,
+.p2s-solution strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--navy);
+}
+.p2s-problem span,
+.p2s-solution span {
+  display: block;
+  margin-top: 3px;
+  font-size: 18px;
+  color: var(--muted);
+}
+.p2s-arrow {
+  width: 52px;
+  height: 52px;
+  margin-inline: auto;
+  border-radius: 50%;
+  background: var(--teal-soft);
+  color: var(--teal-dark);
+  display: grid;
+  place-items: center;
+}
+
+/* === SLIDE 4: OBJECTIVES === */
+.obj-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 24px;
+}
+.obj-card {
+  grid-column: span 2;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 34px;
+}
+.obj-card--wide {
+  grid-column: span 3;
+}
+.obj-num {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--teal-dark);
+}
+.obj-card h3 {
+  font-family: var(--font-display);
+  font-size: 27px;
+  font-weight: 700;
+  color: var(--navy);
+}
+.obj-card p {
+  font-size: 20px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* === SLIDE 5: TARGET USERS & ROLES === */
+.rbac-layout {
+  display: grid;
+  grid-template-columns: 1fr 220px 1fr;
+  gap: 28px;
+  align-items: stretch;
+}
+.role-card {
+  padding: 38px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.role-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.role-card h3 {
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 700;
+}
+.role-actions {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.role-actions li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: var(--surface-tint);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--navy);
+}
+.role-card.card--navy .role-actions li {
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+}
+.rbac-gate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 16px;
+  padding: 24px 18px;
+  border-radius: 20px;
+  background: #ffffff;
+  border: 2px dashed var(--teal-border);
+}
+.rbac-gate strong {
+  font-family: var(--font-display);
+  font-size: 20px;
+  color: var(--navy);
+}
+.rbac-gate span {
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+/* === SLIDE 6: SYSTEM OVERVIEW === */
+.arch-diagram {
+  display: grid;
+  grid-template-columns: 1fr 90px 1fr 90px 0.9fr;
+  gap: 16px;
+  align-items: center;
+}
+.arch-col {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.arch-box {
+  padding: 28px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+}
+.arch-box--logic {
+  padding: 36px;
+  background: linear-gradient(160deg, #0f2342 0%, #183660 100%);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: var(--shadow-md);
+}
+.arch-box h3 {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  margin-top: 14px;
+}
+.arch-box p {
+  margin-top: 8px;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.arch-box--logic p { color: #cbd5e1; }
+.arch-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.arch-tag {
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: #5eead4;
+}
+.arch-connector {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--teal);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* === SLIDE 7: MODULE 1 FLOW === */
+.workflow-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 26px;
+}
+.step-card {
+  position: relative;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.step-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.step-num {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: var(--navy);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+.step-card h3 {
+  font-family: var(--font-display);
+  font-size: 25px;
+  font-weight: 700;
+  color: var(--navy);
+}
+.step-card p {
+  font-size: 19px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* === SLIDE 8: MODULE 2 CLASSES === */
+.mod2-layout {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 36px;
+  align-items: stretch;
+}
+.mod2-left {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.logic-box {
+  padding: 30px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+}
+.logic-branches {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-top: 18px;
+}
+.branch {
+  padding: 20px;
+  border-radius: 14px;
+}
+.branch--ok {
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+}
+.branch--no {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+}
+.branch strong {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 16px;
+  margin-bottom: 6px;
+}
+.branch--ok strong { color: #065f46; }
+.branch--no strong { color: #991b1b; }
+.branch p {
+  font-size: 18px;
+  line-height: 1.45;
+  color: var(--text);
+}
+.studio-card {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.studio-card img {
+  width: 100%;
+  height: 360px;
+  object-fit: cover;
+  border-radius: 14px;
+}
+.invariant-callout {
+  padding: 22px 26px;
+  border-radius: 14px;
+  background: var(--navy);
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+/* === SLIDE 9: MODULE 3 OCCUPANCY === */
+.occ-grid {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 40px;
+  align-items: center;
+}
+.occ-points {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.occ-point {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 24px 26px;
+}
+.occ-point h3 {
+  font-family: var(--font-display);
+  font-size: 24px;
+  color: var(--navy);
+}
+.occ-point p {
+  margin-top: 6px;
+  font-size: 19px;
+  color: var(--muted);
+}
+.occ-mockup {
+  padding: 36px;
+  border-radius: 24px;
+  background: linear-gradient(155deg, #0f2342 0%, #153459 100%);
+  color: #ffffff;
+  box-shadow: var(--shadow-lg);
+}
+.occ-mockup-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.occ-mockup-big {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-top: 28px;
+}
+.occ-mockup-big strong {
+  font-family: var(--font-display);
+  font-size: 96px;
+  font-weight: 800;
+  line-height: 1;
+}
+.occ-mockup-big span {
+  font-size: 28px;
+  color: #94a3b8;
+}
+.occ-bar {
+  height: 18px;
+  margin-top: 22px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+.occ-bar-fill {
+  width: 53%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--teal) 0%, #2dd4bf 100%);
+}
+.occ-mockup-meta {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+.occ-mockup-meta span {
+  display: block;
+  font-size: 14px;
+  color: #94a3b8;
+}
+.occ-mockup-meta strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 20px;
+  color: #f8fafc;
+}
+
+/* === SLIDE 10: USER JOURNEYS === */
+.journeys-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+}
+.journey-col {
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.journey-col h3 {
+  font-family: var(--font-display);
+  font-size: 27px;
+  color: var(--navy);
+}
+.journey-steps {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.journey-steps li {
+  display: grid;
+  grid-template-columns: 38px 1fr;
+  gap: 14px;
+  align-items: center;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--surface-tint);
+  font-size: 19px;
+  font-weight: 500;
+  color: var(--text);
+}
+.j-num {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--teal);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
+/* === SLIDE 11: REQUIREMENTS & BUSINESS RULES === */
+.req-layout {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 32px;
+}
+.req-groups {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.req-card {
+  padding: 26px;
+}
+.req-card h3 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  color: var(--navy);
+  margin-top: 12px;
+}
+.req-card ul {
+  margin-top: 12px;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 18px;
+  color: var(--muted);
+}
+.rules-panel {
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.rules-panel h3 {
+  font-family: var(--font-display);
+  font-size: 28px;
+  color: #ffffff;
+}
+.rule-item {
+  padding: 16px 20px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  border-left: 4px solid #2dd4bf;
+  font-size: 19px;
+  line-height: 1.45;
+  color: #f1f5f9;
+}
+
+/* === SLIDE 12: JIRA === */
+.jira-layout {
+  display: grid;
+  grid-template-columns: 1.25fr 0.75fr;
+  gap: 32px;
+  align-items: start;
+}
+.jira-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.jira-project {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 26px;
+  border-radius: 14px;
+  background: var(--navy);
+  color: #ffffff;
+}
+.jira-epics {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-left: 36px;
+  border-left: 3px solid var(--teal-border);
+}
+.epic-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 26px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+}
+.epic-key {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--blue);
+}
+.epic-name {
+  margin-top: 4px;
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-weight: 700;
+  color: var(--navy);
+}
+.backlog-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.stat-card {
+  padding: 24px;
+  text-align: left;
+}
+.stat-card strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 46px;
+  font-weight: 800;
+  color: var(--navy);
+}
+.stat-card span {
+  display: block;
+  margin-top: 4px;
+  font-size: 18px;
+  color: var(--muted);
+}
+
+/* === SLIDE 13: PRIORITIZATION & MVP === */
+.moscow-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+.moscow-pill {
+  padding: 22px 26px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+}
+.moscow-pill h3 {
+  font-family: var(--font-display);
+  font-size: 24px;
+  margin-top: 10px;
+  color: var(--navy);
+}
+.moscow-pill p {
+  margin-top: 6px;
+  font-size: 18px;
+  color: var(--muted);
+}
+.mvp-split {
+  display: grid;
+  grid-template-columns: 1.25fr 0.75fr;
+  gap: 28px;
+  margin-top: 22px;
+}
+.mvp-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 24px;
+  margin-top: 18px;
+  list-style: none;
+}
+.mvp-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+/* === SLIDE 14: INTERFACE & FUTURE === */
+.ui-future-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 32px;
+  align-items: stretch;
+}
+.mockups-cluster {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.mini-ui {
+  padding: 18px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.mini-ui-bar {
+  height: 10px;
+  width: 48%;
+  border-radius: 999px;
+  background: var(--teal);
+}
+.mini-ui strong {
+  font-family: var(--font-display);
+  font-size: 20px;
+  color: var(--navy);
+}
+.mini-ui span {
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.mini-ui-wide {
+  grid-column: span 3;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  background: var(--surface-tint);
+}
+.future-box {
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.future-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 8px;
+}
+.future-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 19px;
+  color: #f1f5f9;
+}
+
+/* === SLIDE 15: CONCLUSION === */
+.closing-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  align-items: center;
+}
+.closing-title {
+  font-family: var(--font-display);
+  font-size: 74px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+}
+.closing-lead {
+  margin-top: 22px;
+  font-size: 26px;
+  line-height: 1.45;
+  color: #cbd5e1;
+}
+.closing-qa {
+  display: inline-block;
+  margin-top: 38px;
+  padding: 20px 34px;
+  border-radius: 16px;
+  background: var(--teal);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 700;
+}
+.value-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.value-card {
+  padding: 28px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.value-card h3 {
+  font-family: var(--font-display);
+  font-size: 24px;
+  color: #ffffff;
+  margin-top: 14px;
+}
+.value-card p {
+  margin-top: 8px;
+  font-size: 18px;
+  line-height: 1.45;
+  color: #cbd5e1;
+}
+
+/* === PRESENTATION CONTROLS, NOTES DRAWER & INLINE EDITOR === */
+.deck-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  bottom: 14px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(15, 35, 66, 0.9);
+  backdrop-filter: blur(10px);
+  color: #ffffff;
+  font-family: var(--font-body);
+  font-size: 13px;
+  white-space: nowrap;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+}
+.ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ctrl-btn:hover { background: rgba(255, 255, 255, 0.22); }
+.ctrl-btn.is-active { background: var(--teal); }
+.ctrl-counter {
+  padding: 0 6px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #cbd5e1;
+  white-space: nowrap;
+}
+
+.notes-drawer {
+  position: fixed;
+  right: 24px;
+  bottom: 78px;
+  width: min(460px, calc(100vw - 48px));
+  padding: 20px 22px;
+  border-radius: 16px;
+  background: rgba(15, 35, 66, 0.96);
+  color: #f8fafc;
+  font-family: var(--font-body);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  z-index: 1002;
+  display: none;
+}
+.notes-drawer.open { display: block; }
+.notes-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #5eead4;
+}
+.notes-drawer-body {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #e2e8f0;
+}
+
+.edit-hotzone {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 80px;
+  height: 80px;
+  z-index: 10000;
+  cursor: pointer;
+}
+.edit-toggle {
+  position: fixed;
+  bottom: 16px;
+  left: 16px;
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--navy);
+  color: #ffffff;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  z-index: 10001;
+  box-shadow: var(--shadow-md);
+}
+.edit-toggle.show,
+.edit-toggle.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+.edit-toggle.active {
+  background: var(--teal);
+}
+.editing-active [data-editable] {
+  outline: 2px dashed rgba(13, 148, 136, 0.65);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+</style>
+</head>
+<body>
+
+<div class="edit-hotzone" title="Hover or press E to edit text"></div>
+<button class="edit-toggle" id="editToggle" title="Edit mode (E)">Edit text (E)</button>
+
+<div class="deck-viewport">
+  <main class="deck-stage" id="deckStage">
+
+    <!-- === SLIDE 1: COVER === -->
+    <section class="slide active visible" data-title="Cover" data-speaker="Student 1" data-notes="[Student 1] Good morning everyone. Today our team is presenting SalleFit, a web platform built to connect gym members and front-desk staff in one place. We will walk you through the problem we saw, our three main modules, the architecture, our Jira backlog, and what comes next.">
+      <!-- Speaker Notes (Student 1): Good morning everyone. Today our team is presenting SalleFit, a web platform built to connect gym members and front-desk staff in one place. We will walk you through the problem we saw, our three main modules, the architecture, our Jira backlog, and what comes next. -->
+      <header class="cover-header reveal">
+        <div class="logo-lockup">
+          <span class="logo-mark" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.4 14.4 9.6 9.6"/><path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z"/><path d="m21.5 21.5-1.4-1.4"/><path d="M3.9 3.9 2.5 2.5"/><path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z"/></svg>
+          </span>
+          <span class="logo-text">Salle<span>Fit</span></span>
+        </div>
+        <div class="context-chip" data-editable>University Project Presentation</div>
+      </header>
+
+      <div class="cover-main">
+        <div>
+          <div class="slide-kicker reveal">SALLEFIT · Web Platform</div>
+          <h1 class="cover-title reveal d1" data-editable>SalleFit</h1>
+          <p class="cover-subtitle reveal d2" data-editable>Smart Gym Management &amp; Member Services Platform</p>
+          <div class="module-pills reveal d2">
+            <span class="module-pill"><span class="module-pill-dot"></span>Memberships &amp; Payments</span>
+            <span class="module-pill"><span class="module-pill-dot"></span>Group Classes</span>
+            <span class="module-pill"><span class="module-pill-dot"></span>Gym Occupancy</span>
+          </div>
+        </div>
+
+        <div class="visual-stage reveal d2">
+          <div class="visual-frame">
+            <img src="src/assets/hero-club.jpg" alt="SalleFit sunlit gym floor">
+          </div>
+          <div class="floating-card">
+            <div class="stat-bit">
+              <strong>3 Epics</strong>
+              <span>Core Functional Modules</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-bit">
+              <strong>2 Roles</strong>
+              <span>Member &amp; Staff</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="cover-footer reveal d3">
+        <div>
+          <div class="footer-label">Team (6 Students)</div>
+          <div class="footer-value" style="font-size:18px;line-height:1.35;" data-editable>Student 1 · Student 2 · Student 3 · Student 4 · Student 5 · Student 6</div>
+        </div>
+        <div>
+          <div class="footer-label">Supervisor</div>
+          <div class="footer-value" data-editable>Supervisor Name</div>
+        </div>
+        <div>
+          <div class="footer-label">Academic Year</div>
+          <div class="footer-value" data-editable>2025 – 2026</div>
+        </div>
+        <div>
+          <div class="footer-label">Format</div>
+          <div class="footer-value" data-editable>Web Application</div>
+        </div>
+      </footer>
+    </section>
+
+    <!-- === SLIDE 2: PROJECT OVERVIEW === -->
+    <section class="slide" data-title="Project Overview" data-speaker="Student 1" data-notes="[Student 1] At its core, SalleFit brings gym members and club staff onto one shared web portal. Instead of juggling paper forms or disconnected sheets, it organizes daily gym work around three pillars: memberships and payments, group classes and reservations, and gym occupancy.">
+      <!-- Speaker Notes (Student 1): At its core, SalleFit brings gym members and club staff onto one shared web portal. Instead of juggling paper forms or disconnected sheets, it organizes daily gym work around three pillars: memberships and payments, group classes and reservations, and gym occupancy. -->
+      <div class="slide-top reveal">
+        <div>
+          <div class="slide-kicker">01 · Overview</div>
+          <h2 class="slide-title">Project Overview</h2>
+          <p class="slide-lead">One connected web platform aligning gym members and front-desk staff around three pillars.</p>
+        </div>
+        <div class="slide-num-pill">02 / 15</div>
+      </div>
+
+      <div>
+        <div class="overview-banner reveal d1">
+          <div>
+            <h3>Members &amp; Front Desk on One Shared Portal</h3>
+            <p>Self-service plans, bookings, and crowd checks for members — paired with operational monitoring for staff.</p>
+          </div>
+          <span class="badge badge--teal" style="background: rgba(94, 234, 212, 0.16); color: #5eead4;">3 Core Pillars</span>
+        </div>
+
+        <div class="overview-pillars reveal d2">
+          <article class="card pillar-card">
+            <div class="icon-box" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+            </div>
+            <h3>1. Memberships &amp; Payments</h3>
+            <p>Clear plan catalogue, member subscription requests, and staff payment status monitoring.</p>
+            <ul class="pillar-list">
+              <li>Browse pricing &amp; benefits</li>
+              <li>Track request approval status</li>
+              <li>Monitor pending vs. paid records</li>
+            </ul>
+          </article>
+
+          <article class="card card--teal pillar-card">
+            <div class="icon-box" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            </div>
+            <h3>2. Group Classes &amp; Reservations</h3>
+            <p>Structured class schedule with live remaining spots and automatic capacity enforcement.</p>
+            <ul class="pillar-list">
+              <li>Inspect class times &amp; instructors</li>
+              <li>Reserve open places online</li>
+              <li>Block over-capacity bookings</li>
+            </ul>
+          </article>
+
+          <article class="card pillar-card">
+            <div class="icon-box icon-box--blue" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <h3>3. Gym Occupancy</h3>
+            <p>Staff-reported headcount with timestamp visibility so members know how busy the gym is.</p>
+            <ul class="pillar-list">
+              <li>Manual staff headcount updates</li>
+              <li>Last-updated timestamp visible</li>
+              <li>Instant sync to member view</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+
+      <footer class="slide-foot">
+        <span class="slide-foot-brand">Salle<span>Fit</span></span>
+        <span>Project Overview</span>
+      </footer>
+    </section>
+
+    <!-- === SLIDE 3: PROBLEM STATEMENT === -->
+    <section class="slide" data-title="Problem Statement" data-speaker="Student 1" data-notes="[Student 1] Here are the five gaps we set out to fix. Members struggle to compare plans or check if a request is approved. Class bookings can overflow without strict limits, and nobody knows how crowded the gym floor is before arriving. On the staff side, reception lacks one clear view of pending payments. I will now hand over to Student 2 to walk through our objectives, users, and system overview.">
+      <!-- Speaker Notes (Student 1): Here are the five gaps we set out to fix. Members struggle to compare plans or check if a request is approved. Class bookings can overflow without strict limits, and nobody knows how crowded the gym floor is before arriving. On the staff side, reception lacks one clear view of pending payments. I will now hand over to Student 2 to walk through our objectives, users, and system overview. -->
+      <div class="slide-top reveal">
+        <div>
+          <div class="slide-kicker">02 · Problem &amp; Solution</div>
+          <h2 class="slide-title">Problem Statement</h2>
+          <p class="slide-lead">Addressing five everyday friction points between gym members and club operations.</p>
+        </div>
+        <div class="slide-num-pill">03 / 15</div>
+      </div>
+
+      <div class="p2s-grid reveal d1">
+        <div class="p2s-row">
+          <div class="p2s-problem">
+            <div><strong>Difficult to follow membership information</strong><span>Plans, durations, and terms are scattered or hard to compare.</span></div>
+          </div>
+          <div class="p2s-arrow" aria-hidden="true">→</div>
+          <div class="p2s-solution">
+            <div><strong>Structured plan catalogue</strong><span>Clear pricing cards with duration and included benefits.</span></div>
+          </div>
+        </div>
+
+        <div class="p2s-row">
+          <div class="p2s-problem">
+            <div><strong>No visibility into subscription status</strong><span>Members wait without knowing if a plan request is pending or active.</span></div>
+          </div>
+          <div class="p2s-arrow" aria-hidden="true">→</div>
+          <div class="p2s-solution">
+            <div><strong>Dedicated request status tracker</strong><span>Members see pending, approved, or rejected status in real time.</span></div>
+          </div>
+        </div>
+
+        <div class="p2s-row">
+          <div class="p2s-problem">
+            <div><strong>Disorganized class availability &amp; bookings</strong><span>Manual sign-up sheets risk overbooking studio sessions.</span></div>
+          </div>
+          <div class="p2s-arrow" aria-hidden="true">→</div>
+          <div class="p2s-solution">
+            <div><strong>Capacity-checked class reservations</strong><span>Live seat counts automatically reject bookings once full.</span></div>
+          </div>
+        </div>
+
+        <div class="p2s-row">
+          <div class="p2s-problem">
+            <div><strong>Gym occupancy not readily accessible</strong><span>Members arrive during peak crowding without warning.</span></div>
+          </div>
+          <div class="p2s-arrow" aria-hidden="true">→</div>
+          <div class="p2s-solution">
+            <div><strong>Live occupancy indicator &amp; timestamp</strong><span>Staff-entered headcount shared directly with members.</span></div>
+          </div>
+        </div>
+
+        <div class="p2s-row">
+          <div class="p2s-problem">
+            <div><strong>No centralized staff operational view</strong><span>Front desk struggles to spot pending payments quickly.</span></div>
+          </div>
+          <div class="p2s-arrow" aria-hidden="true">→</div>
+          <div class="p2s-solution">
+            <div><strong>Focused staff monitoring dashboard</strong><span>Filterable payment statuses and instant headcount controls.</span></div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide-foot">
+        <span class="slide-foot-brand">Salle<span>Fit</span></span>
+        <span>Problem-to-Solution Mapping</span>
+      </footer>
+    </section>
+
+    <!-- === SLIDE 4: PROJECT OBJECTIVES === -->
+    <section class="slide" data-title="Project Objectives" data-speaker="Student 2" data-notes="[Student 2] Thanks. From those problems, we defined five objectives: centralize essential gym services, make membership requests simple to follow, guard class reservations with strict capacity checks, give members occupancy visibility, and give staff a clear monitoring view.">
+      <!-- Speaker Notes (Student 2): Thanks. From those problems, we defined five objectives: centralize essential gym services, make membership requests simple to follow, guard class reservations with strict capacity checks, give members occupancy visibility, and give staff a clear monitoring view. -->
+      <div class="slide-top reveal">
+        <div>
+          <div class="slide-kicker">03 · Goals</div>
+          <h2 class="slide-title">Project Objectives</h2>
+          <p class="slide-lead">Five focused goals guiding the functional scope and user experience.</p>
+        </div>
+        <div class="slide-num-pill">04 / 15</div>
+      </div>
+
+      <div class="obj-grid reveal d1">
+        <article class="card obj-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div class="icon-box" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+            </div>
+            <span class="obj-num">OBJ 01</span>
+          </div>
+          <h3>Centralize Essential Gym Services</h3>
+          <p>Unite memberships, class bookings, and occupancy in one accessible web application.</p>
+        </article>
+
+        <article class="card obj-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div class="icon-box" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            </div>
+            <span class="obj-num">OBJ 02</span>
+          </div>
+          <h3>Simplify Membership Requests</h3>
+          <p>Let members compare plans cleanly, request a subscription, and follow approval status.</p>
+        </article>
+
+        <article class="card obj-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div class="icon-box icon-box--blue" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v4M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></svg>
+            </div>
+            <span class="obj-num">OBJ 03</span>
+          </div>
+          <h3>Improve Class Reservation Management</h3>
+          <p>Provide accurate schedules, real remaining spots, and reliable capacity enforcement.</p>
+        </article>
+
+        <article class="card card--teal obj-card obj-card--wide">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div class="icon-box" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </div>
+            <span class="obj-num">OBJ 04</span>
+          </div>
+          <h3>Provide Occupancy Visibility</h3>
+          <p>Give members a quick view of current reported headcount and last update time before heading to the club.</p>
+        </article>
+
+        <article class="card card--navy obj-card obj-card--wide">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div class="icon-box icon-box--navy" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+            </div>
+            <span class="obj-num" style="color:#5eead4;">OBJ 05</span>
+          </div>
+          <h3 style="color:#ffffff;">Support Staff with Operational Monitoring</h3>
+          <p style="color:#cbd5e1;">Equip reception and managers with clear payment status filters and single-input occupancy updates.</p>
+        </article>
+      </div>
+
+      <footer class="slide-foot">
+        <span class="slide-foot-brand">Salle<span>Fit</span></span>
+        <span>Project Objectives</span>
+      </footer>
+    </section>
+
+    <!-- === SLIDE 5: TARGET USERS & ROLES === -->
+    <section class="slide" data-title="Target Users and Roles" data-speaker="Student 2" data-notes="[Student 2] SalleFit serves two roles separated by a route guard. Members register, view plans, submit subscription requests, book classes, and check occupancy. Staff sign in to monitor payments, manage club information, and update occupancy. Members can never access staff tools.">
+      <!-- Speaker Notes (Student 2): SalleFit serves two roles separated by a route guard. Members register, view plans, submit subscription requests, book classes, and check occupancy. Staff sign in to monitor payments, manage club information, and update occupancy. Members can never access staff tools. -->
+      <div class="slide-top reveal">
+        <div>
+          <div class="slide-kicker">04 · Access Model</div>
+          <h2 class="slide-title">Target Users &amp; Roles</h2>
+          <p class="slide-lead">Two dedicated workspaces separated by role-based access control.</p>
+        </div>
+        <div class="slide-num-pill">05 / 15</div>
+      </div>
+
+      <div class="rbac-layout reveal d1">
+        <article class="card role-card">
+          <div class="role-head">
+            <div>
+              <span class="badge badge--teal">Role 1</span>
+              <h3 style="margin-top:10px;color:var(--navy);">Member</h3>
+            </div>
+            <div class="icon-box" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </div>
+          </div>
+          <ul class="role-actions">
+            <li>1. Create an account &amp; sign in</li>
+            <li>2. View available membership plans</li>
+            <li>3. Submit subscription requests</li>
+            <li>4. Browse &amp; reserve group classes</li>
+            <li>5. Check reported gym occupancy</li>
+          </ul>
+        </article>
+
+        <div class="rbac-gate">
+          <div class="icon-box icon-box--blue" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <strong>Role-Based Route Guard</strong>
+          <span>Authentication verifies identity and enforces strict route separation between Member and Staff views.</span>
+        </div>
+
+        <article class="card card--navy role-card">
+          <div class="role-head">
+            <div>
+              <span class="badge" style="background:rgba(94,234,212,0.16);color:#5eead4;">Role 2</span>
+              <h3 style="margin-top:10px;color:#ffffff;">Manager / Staff</h3>
+            </div>
+            <div class="icon-box icon-box--navy" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+          </div>
+          <ul class="role-actions">
+            <li>1. Monitor member payment records</li>
+            <li>2. Manage operational club information</li>
+            <li>3. Update gym floor occupancy manually</li>
+            <li>4. Access management dashboards</li>
+          </ul>
+        </article>
+      </div>
+
+      <footer class="slide-foot">
+        <span class="slide-foot-brand">Salle<span>Fit</span></span>
+        <span>Role-Based Access Architecture</span>
+      </footer>
+    </section>
+
+    <!-- === SLIDE 6: SYSTEM OVERVIEW === -->
+    <section class="slide" data-title="System Overview" data-speaker="Student 2" data-notes="[Student 2] Here is our proposed system architecture. Both the Member Interface and Manager Dashboard talk to a central logic layer that enforces permissions, class capacity, and occupancy rules before reading or writing to the database. This is a conceptual architecture rather than a mandated backend stack. Student 3 will now present our first two modules.">
+      <!-- Speaker Notes (Student 2): Here is our proposed system architecture. Both the Member Interface and Manager Dashboard talk to a central logic layer that enforces permissions, class capacity, and occupancy rules before reading or writing to the database. This is a conceptual architecture rather than a mandated backend stack. Student 3 will now present our first two modules. -->
+      <div class="slide-top reveal">
+        <div>
+          <div class="slide-kicker">05 · Architecture</div>
+          <h2 class="slide-title">System Overview</h2>
+          <p class="slide-lead">Interaction between client interfaces, application logic, and persistent data storage.</p>
+        </div>
+        <span class="badge badge--blue" style="font-size:17px;padding:12px 22px;">Proposed Architecture (Conceptual)</span>
+      </div>
+
+      <div class="arch-diagram reveal d1">
+        <div class="arch-col">
+          <div class="arch-box">
+            <span class="badge badge--teal">Client Tier</span>
+            <h3>Member Interface</h3>
+            <p>Responsive web UI for plans, subscription status, class booking, and live occupancy checks.</p>
+          </div>
+          <div class="arch-box">
+            <span class="badge badge--navy">Client Tier</span>
+            <h3>Manager Dashboard</h3>
+            <p>Operational workspace for payment monitoring, occupancy entry, and schedule oversight.</p>
+          </div>
+        </div>
+
+        <div class="arch-connector" aria-hidden="true">
+          <span>HTTPS / API</span>
+          <svg width="56" height="24" viewBox="0 0 56 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12h48M44 4l8 8-8 8"/></svg>
+        </div>
+
+        <div class="arch-box arch-box--logic">
+          <span class="badge" style="background:rgba(94,234,212,0.16);color:#5eead4;">Application Tier</span>
+          <h3 style="color:#ffffff;">Backend &amp; Business Logic</h3>
+          <p>Centralized validation layer enforcing permissions, class capacity invariants, and timestamping.</p>
+          <div class="arch-tags">
+            <span class="arch-tag">Auth &amp; RBAC</span>
+            <span class="arch-tag">Capacity Guard</span>
+            <span class="arch-tag">Request State</span>
+            <span class="arch-tag">Occupancy Log</span>
+          </div>
+        </div>
+
+        <div class="arch-connector" aria-hidden="true">
+          <span>Queries</span>
+          <svg width="56" height="24" viewBox="0 0 56 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12h48M44 4l8 8-8 8"/></svg>
+        </div>
+
+        <div class="arch-box card--teal">
+          <span class="badge badge--teal">Data Tier</span>
+          <h3>Database</h3>
+          <p>Structured persistence for users, plans, subscription requests, classes, reservations, payments, and occupancy logs.</p>
+        </div>
+      </div>
+
+      <div class="scope-banner reveal d2">
+        <span><strong>Architecture Note:</strong> This diagram illustrates the proposed target web architecture; specific backend frameworks or cloud hosts are not mandated by the SALLEFIT backlog.</span>
+      </div>
+
+      <footer class="slide-foot">
+        <span class="slide-foot-brand">Salle<span>Fit</span></span>
+        <span>Proposed System Overview</span>
+      </footer>
+    </section>
+
+    <!-- === SLIDE 7: MODULE 1 — MEMBERSHIPS & PAYMENTS === -->
+    <section class="slide" data-title="Module 1: Memberships and Payments" data-speaker="Student 3" data-notes="[Student 3] Thank you. Module 1 covers memberships and payments across six steps: a member registers, browses active plans, picks one, submits a request, and tracks its status while staff monitor payment records. One clear boundary: we monitor payment statuses, and online card payment processing is out of scope.">
+      <!-- Speaker Notes (Student 3): Thank you. Module 1 covers memberships and payments across six steps: a member registers, browses active plans, picks one, submits a request, and tracks its status while staff monitor payment records. One clear boundary: we monitor payment statuses, and online card payment processing is out of scope. -->
+      <div class="slide-top reveal">
+        <div>
+          <div class="slide-kicker">06 · Module 1</div>
+          <h2 class="slide-title">Memberships &amp; Payments</h2>
+          <p class="slide-lead">End-to-end membership request lifecycle paired with front-desk payment monitoring.</p>
+        </div>
+        <div class="slide-num-pill">07 / 15</div>
+      </div>
+
+      <div class="workflow-grid reveal d1">
+        <article class="card step-card">
+          <div class="step-top"><span class="step-num">1</span><span class="badge badge--teal">Member</span></div>
+          <h3>Member Registration</h3>
+          <p>User creates an account with unique email validation and password checks.</p>
+        </article>
+
+        <article class="card step-card">
+          <div class="step-top"><span class="step-num">2</span><span class="badge badge--teal">Member</span></div>
+          <h3>View Available Plans</h3>
+          <p>Compare active catalogue plans by name, price, billing duration, and benefits.</p>
+        </article>
+
+        <article class="card step-card">
+          <div class="step-top"><span class="step-num">3</span><span class="badge badge--teal">Member</span></div>
+          <h3>Select a Plan</h3>
+          <p>Inspect full plan terms and review summary details before confirming.</p>
+        </article>
+
+        <article class="card step-card">
+          <div class="step-top"><span class="step-num">4</span><span class="badge badge--teal">Member</span></div>
+          <h3>Submit Request</h3>
+          <p>Creates a subscription request linking the member ID and selected plan ID.</p>
+        </article>
+
+        <article class="card step-card">
+          <div class="step-top"><span class="step-num">5</span><span class="badge badge--blue">Status</span></div>
+          <h3>Follow Request &amp; Payment</h3>
+          <p>Member tracks request state (pending, approved, rejected) from their dashboard.</p>
+        </article>
+
+        <article class="card card--navy step-card">
+          <div class="step-top"><span class="step-num" style="background:var(--teal);">6</span><span class="badge" style="background:rgba(94,234,212,0.16);color:#5eead4;">Staff</span></div>
+          <h3 style="color:#ffffff;">Monitor Payment Info</h3>
+          <p style="color:#cbd5e1;">Staff inspect member payments, filter pending vs. paid rows, and follow up.</p>
+        </article>
+      </div>
+
+      <div class="scope-banner scope-banner--warn reveal d2">
+        <span><strong>Documented Scope Boundary:</strong> Payment monitoring and status tracking are confirmed features. Online card checkout or payment gateway integration is not claimed as implemented.</span>
+      </div>
+
+      <footer class="slide-foot">
+        <span class="slide-foot-brand">Salle<span>Fit</span></span>
+        <span>Epic SALLEFIT-1</span>
+      </footer>
+    </section>
+
+    <!-- === SLIDE 8: MODULE 2 — GROUP CLASSES & RESERVATIONS === -->
+    <section class="slide" data-title="Module 2: Group Classes and Reservations" data-speaker="Student 3" data-notes="[Student 3] Module 2 handles group classes and reservations. Members check schedules and remaining spots, then press Reserve. If available capacity is greater than zero, the booking confirms; if full, it is rejected so bookings never exceed class capacity. Now Student 4 will cover gym occupancy and the main user journeys.">
+      <!-- Speaker Notes (Student 3): Module 2 handles group classes and reservations. Members check schedules and remaining spots, then press Reserve. If available capacity is greater than zero, the booking confirms; if full, it is rejected so bookings never exceed class capacity. Now Student 4 will cover gym occupancy and the main user journeys. -->
+      <div class="slide-top reveal">
+        <div>
+          <div class="slide-kicker">07 · Module 2</div>
+          <h2 class="slide-title">Group Classes &amp; Reservations</h2>
+          <p class="slide-lead">Schedule browsing and deterministic capacity validation for every studio session.</p>
+        </div>
+        <div class="slide-num-pill">08 / 15</div>
+      </div>
+
+      <div class="mod2-layout reveal d1">
+        <div class="mod2-left">
+          <div class="card" style="padding:28px;">
+            <h3 style="font-family:var(--font-display);font-size:24px;color:var(--navy);">Member Booking Flow</h3>
+            <p style="margin-top:10px;font-size:20px;line-height:1.5;color:var(--muted);">
+              Browse upcoming sessions · Inspect class details, coach, and schedule · Check live spots left · Request reservation · Receive confirmation or full-class rejection.
+            </p>
+          </div>
+
+          <div class="logic-box">
+            <span class="badge badge--blue">Reservation Decision Logic</span>
+            <div class="logic-branches">
+              <div class="branch branch--ok">
+                <strong>IF capacity &gt; booked</strong>
+                <p>Accept reservation, increment booked count, and confirm member spot.</p>
+              </div>
+              <div class="branch branch--no">
+                <strong>IF class is full (0 left)</strong>
+                <p>Disable reserve control, reject booking attempt, and explain why.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="invariant-callout">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#5eead4" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            <span>Core Invariant: Confirmed reservations must never exceed class capacity.</span>
+          </div>
+        </div>
+
+        <div class="card studio-card">
+          <img src="src/assets/studio-classes.jpg" alt="SalleFit studio class space">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;">
+            <div>
+              <strong style="font-family:var(--font-display);font-size:22px;color:var(--navy);">Yoga · Spinning · HIIT · Pilates</strong>
+              <span style="display:block;font-size:17px;color:var(--muted);margin-top:4px;">Real-time remaining spots updated per booking</span>
+            </div>
+            <span class="badge badge--teal">Capacity Guarded</span>
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide-foot">
+        <span class="slide-foot-brand">Salle<span>Fit</span></span>
+        <span>Epic SALLEFIT-2</span>
+      </footer>
+    </section>
+
+    <!-- === SLIDE 9: MODULE 3 — GYM OCCUPANCY === -->
+    <section class="slide" data-title="Module 3: Gym Occupancy" data-speaker="Student 4" data-notes="[Student 4] Module 3 covers gym occupancy. Staff enter the current headcount manually from reception, which updates the percentage meter and timestamp for members right away. The numbers shown here, 32 of 60, are illustrative sample data, and there are no cameras or automatic sensors in scope.">
+      <!-- Speaker Notes (Student 4): Module 3 covers gym occupancy. Staff enter the current headcount manually from reception, which updates the percentage meter and timestamp for members right away. The numbers shown here, 32 of 60, are illustrative sample data, and there are no cameras or automatic sensors in scope. -->
+      <div class="slide-top reveal">
+        <div>
+          <div class="slide-kicker">08 · Module 3</div>
+          <h2 class="slide-title">Gym Occupancy</h2>
+          <p class="slide-lead">Manual staff headcount updates synced immediately to the member dashboard.</p>
+        </div>
+        <div class="slide-num-pill">09 / 15</div>
+      </div>
+
+      <div class="occ-grid reveal d1">
+        <div class="occ-points">
+          <article class="card occ-point">
+            <div class="icon-box" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+            </div>
+            <div>
+              <h3>Member Crowd Visibility</h3>
+              <p>Members see current headcount, maximum capacity, and percentage filled.</p>
+            </div>
+          </article>
+
+          <article class="card occ-point">
+            <div class="icon-box icon-box--blue" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <div>
+              <h3>Verified Last Update Time</h3>
+              <p>Every update records and displays the exact timestamp so freshness is clear.</p>
+            </div>
+          </article>
+
+          <article class="card occ-point">
+            <div class="icon-box" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            </div>
+            <div>
+              <h3>Authorized Staff Input Only</h3>
+              <p>Manual entry by staff (0 to max capacity). No cameras or sensor hardware used.</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="occ-mockup">
+          <div class="occ-mockup-head">
+            <span class="badge" style="background:rgba(94,234,212,0.16);color:#5eead4;">Illustrative Sample Data</span>
+            <span class="badge badge--amber">Steady Crowd</span>
+          </div>
+
+          <div class="occ-mockup-big">
+            <strong>32</strong>
+            <span>/ 60 members</span>
+          </div>
+
+          <div class="occ-bar"><div class="occ-bar-fill"></div></div>
+
+          <div class="occ-mockup-meta">
+            <div>
+              <span>Occupancy %</span>
+              <strong>53% of capacity</strong>
+            </div>
+            <div>
+              <span>Last Updated</span>
+              <strong>12 minutes ago</strong>
+            </div>
+            <div>
+              <span>Entry Method</span>
+              <strong>Manual staff entry</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide-foot">
+        <span class="slide-foot-brand">Salle<span>Fit</span></span>
+        <span>Epic SALLEFIT-3 · Illustrative Mockup</span>
+      </footer>
+    </section>
+
+    <!-- === SLIDE 10: MAIN USER JOURNEYS === -->
+    <section class="slide" data-title="Main User Journeys" data-speaker="Student 4" data-notes="[Student 4] Bringing those three modules together gives us three main user journeys: a new member registering and requesting a plan, a member booking a class with open spots, and staff updating floor occupancy so members see the fresh count. Student 5 will now explain our functional requirements and Jira tracking.">
+      <!-- Speaker Notes (Student 4): Bringing those three modules together gives us three main user journeys: a new member registering and requesting a plan, a member booking a class with open spots, and staff updating floor occupancy so members see the fresh count. Student 5 will now explain our functional requirements and Jira tracking. -->
+      <div class="slide-top reveal">
+        <div>
+          <div class="slide-kicker">09 · User Flows</div>
+          <h2 class="slide-title">Main User Journeys</h2>
+          <p class="slide-lead">Three end-to-end workflows across onboarding, class booking, and staff updates.</p>
+        </div>
+        <div class="slide-num-pill">10 / 15</div>
+      </div>
+
+      <div class="journeys-grid reveal d1">
+        <article class="card journey-col">
+          <span class="badge badge--teal" style="align-self:flex-start;">Journey A · Member</span>
+          <h3>New Member Joining</h3>
+          <ol class="journey-steps">
+            <li><span class="j-num">1</span>Register with name, email, password</li>
+            <li><span class="j-num">2</span>Compare available membership plans</li>
+            <li><span class="j-num">3</span>Select plan &amp; submit request</li>
+            <li><span class="j-num">4</span>Track pending/approved status</li>
+          </ol>
+        </article>
+
+        <article class="card card--teal journey-col">
+          <span class="badge badge--blue" style="align-self:flex-start;">Journey B · Member</span>
+          <h3>Booking a Group Class</h3>
+          <ol class="journey-steps">
+            <li><span class="j-num">1</span>Open weekly group class schedule</li>
+            <li><span class="j-num">2</span>Inspect session details &amp; open spots</li>
+            <li><span class="j-num">3</span>Confirm booking if places remain</li>
+            <li><span class="j-num">4</span>View booking in My Reservations</li>
+          </ol>
+        </article>
+
+        <article class="card card--navy journey-col">
+          <span class="badge" style="align-self:flex-start;background:rgba(94,234,212,0.16);color:#5eead4;">Journey C · Staff</span>
+          <h3 style="color:#ffffff;">Updating Gym Occupancy</h3>
+          <ol class="journey-steps">
+            <li style="background:rgba(255,255,255,0.08);color:#f8fafc;"><span class="j-num">1</span>Sign in to staff workspace</li>
+            <li style="background:rgba(255,255,255,0.08);color:#f8fafc;"><span class="j-num">2</span>Enter current headcount (0–60)</li>
+            <li style="background:rgba(255,255,255,0.08);color:#f8fafc;"><span class="j-num">3</span>Save validated occupancy update</li>
+            <li style="background:rgba(255,255,255,0.08);color:#f8fafc;"><span class="j-num">4</span>Timestamped count syncs to members</li>
+          </ol>
+        </article>
+      </div>
+
+      <footer class="slide-foot">
+        <span class="slide-foot-brand">Salle<span>Fit</span></span>
+        <span>Core Platform Journeys</span>
+      </footer>
+    </section>
+
+    <!-- === SLIDE 11: FUNCTIONAL REQUIREMENTS & BUSINESS RULES === -->
+    <section class="slide" data-title="Functional Requirements and Business Rules" data-speaker="Student 5" data-notes="[Student 5] Thank you. We grouped our functional requirements into four areas: authentication, memberships, class capacity validation, and occupancy monitoring. Beside them sit four strict rules: members cannot reach admin tools, only staff update occupancy, full classes reject extra bookings, and members only see their own subscription details.">
+      <!-- Speaker Notes (Student 5): Thank you. We grouped our functional requirements into four areas: authentication, memberships, class capacity validation, and occupancy monitoring. Beside them sit four strict rules: members cannot reach admin tools, only staff update occupancy, full classes reject extra bookings, and members only see their own subscription details. -->
+      <div class="slide-top reveal">
+        <div>
+          <div class="slide-kicker">10 · Specification</div>
+          <h2 class="slide-title">Functional Requirements &amp; Business Rules</h2>
+          <p class="slide-lead">Core system capabilities paired with strict domain invariants.</p>
+        </div>
+        <div class="slide-num-pill">11 / 15</div>
+      </div>
+
+      <div class="req-layout reveal d1">
+        <div class="req-groups">
+          <div class="card req-card">
+            <span class="badge badge--teal">Group 1</span>
+            <h3>Auth &amp; Role Access</h3>
+            <ul>
+              <li>Register with unique email</li>
+              <li>Sign in with role routing</li>
+              <li>Protect member &amp; staff routes</li>
+            </ul>
+          </div>
+
+          <div class="card req-card">
+            <span class="badge badge--teal">Group 2</span>
+            <h3>Membership Management</h3>
+            <ul>
+              <li>List available plans &amp; benefits</li>
+              <li>Submit subscription requests</li>
+              <li>Filter recorded staff payments</li>
+            </ul>
+          </div>
+
+          <div class="card req-card">
+            <span class="badge badge--blue">Group 3</span>
+            <h3>Class Capacity Validation</h3>
+            <ul>
+              <li>Display schedule &amp; remaining spots</li>
+              <li>Confirm booking when open</li>
+              <li>Reject duplicate or full bookings</li>
+            </ul>
+          </div>
+
+          <div class="card req-card">
+            <span class="badge badge--blue">Group 4</span>
+            <h3>Occupancy Monitoring</h3>
+            <ul>
+              <li>Display current count &amp; time</li>
+              <li>Validate integer bounds (0..max)</li>
+              <li>Propagate updates immediately</li>
+            </ul>
+          </div>
+        </div>
+
+        <aside class="card card--navy rules-panel">
+          <span class="badge" style="align-self:flex-start;background:rgba(94,234,212,0.16);color:#5eead4;">Key Business Rules</span>
+          <h3>Enforced System Rules</h3>
+          <div class="rule-item">Members cannot access administrative or staff management functions.</div>
+          <div class="rule-item">Only authorized staff accounts can update gym floor occupancy.</div>
+          <div class="rule-item">Full classes cannot accept additional reservations under any path.</div>
+          <div class="rule-item">Members can access only their own subscription and request data.</div>
+        </aside>
+      </div>
+
+      <footer class="slide-foot">
+        <span class="slide-foot-brand">Salle<span>Fit</span></span>
+        <span>Requirements &amp; Invariants</span>
+      </footer>
+    </section>
+
+    <!-- === SLIDE 12: JIRA PROJECT MANAGEMENT === -->
+    <section class="slide" data-title="Jira Project Management" data-speaker="Student 5" data-notes="[Student 5] We managed our backlog in Jira under project key SALLEFIT with three epics: SALLEFIT-1 for memberships, SALLEFIT-2 for group classes, and SALLEFIT-3 for occupancy. Out of 14 total issues, 9 of 11 user stories are marked Done and 2 are To Do, while all three parent epics remained marked To Do in the snapshot. Student 6 will wrap up with MVP prioritization, interface concepts, and our conclusion.">
+      <!-- Speaker Notes (Student 5): We managed our backlog in Jira under project key SALLEFIT with three epics: SALLEFIT-1 for memberships, SALLEFIT-2 for group classes, and SALLEFIT-3 for occupancy. Out of 14 total issues, 9 of 11 user stories are marked Done and 2 are To Do, while all three parent epics remained marked To Do in the snapshot. Student 6 will wrap up with MVP prioritization, interface concepts, and our conclusion. -->
+      <div class="slide-top reveal">
+        <div>
+          <div class="slide-kicker">11 · Agile Tracking</div>
+          <h2 class="slide-title">Jira Project Management</h2>
+          <p class="slide-lead">Backlog hierarchy and retrieved issue status snapshot for project SALLEFIT.</p>
+        </div>
+        <div class="slide-num-pill">12 / 15</div>
+      </div>
+
+      <div class="jira-layout reveal d1">
+        <div class="jira-tree">
+          <div class="jira-project">
+            <div>
+              <span style="font-family:var(--font-mono);font-size:15px;color:#5eead4;">JIRA PROJECT KEY</span>
+              <h3 style="font-family:var(--font-display);font-size:30px;margin-top:4px;">SALLEFIT</h3>
+            </div>
+            <span class="badge" style="background:rgba(255,255,255,0.14);color:#ffffff;">14 Issues Total</span>
+          </div>
+
+          <div class="jira-epics">
+            <div class="epic-row">
+              <div>
+                <div class="epic-key">SALLEFIT-1</div>
+                <div class="epic-name">Memberships and Payments</div>
+              </div>
+              <span class="badge badge--amber">Epic · To Do</span>
+            </div>
+
+            <div class="epic-row">
+              <div>
+                <div class="epic-key">SALLEFIT-2</div>
+                <div class="epic-name">Group Classes and Reservations</div>
+              </div>
+              <span class="badge badge--amber">Epic · To Do</span>
+            </div>
+
+            <div class="epic-row">
+              <div>
+                <div class="epic-key">SALLEFIT-3</div>
+                <div class="epic-name">Gym Occupancy</div>
+              </div>
+              <span class="badge badge--amber">Epic · To Do</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:20px;">
+          <div class="backlog-stats">
+            <div class="card stat-card">
+              <strong>14</strong>
+              <span>Total Issues</span>
+            </div>
+            <div class="card stat-card">
+              <strong>3 / 11</strong>
+              <span>Epics / Stories</span>
+            </div>
+            <div class="card card--teal stat-card">
+              <strong style="color:var(--teal-dark);">9</strong>
+              <span>Stories Done</span>
+            </div>
+            <div class="card stat-card">
+              <strong style="color:var(--amber);">2</strong>
+              <span>Stories To Do</span>
+            </div>
+          </div>
+
+          <div class="scope-banner scope-banner--warn">
+            <span><strong>Snapshot Status:</strong> While 9 of 11 user stories are marked Done, all 3 parent Epics remain marked <em>To Do</em> in the retrieved Jira snapshot.</span>
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide-foot">
+        <span class="slide-foot-brand">Salle<span>Fit</span></span>
+        <span>Jira Backlog Snapshot</span>
+      </footer>
+    </section>
+
+    <!-- === SLIDE 13: PRIORITIZATION & MVP === -->
+    <section class="slide" data-title="Prioritization and MVP" data-speaker="Student 6" data-notes="[Student 6] Using MoSCoW prioritization, we separated our Must-have MVP from Should-have extensions. The MVP covers registration, plan browsing, subscription requests, payment monitoring, class bookings with capacity validation, and occupancy tracking. Extensions like a manager reservation overview and extended history sit outside the MVP.">
+      <!-- Speaker Notes (Student 6): Using MoSCoW prioritization, we separated our Must-have MVP from Should-have extensions. The MVP covers registration, plan browsing, subscription requests, payment monitoring, class bookings with capacity validation, and occupancy tracking. Extensions like a manager reservation overview and extended history sit outside the MVP. -->
+      <div class="slide-top reveal">
+        <div>
+          <div class="slide-kicker">12 · Scope &amp; Release</div>
+          <h2 class="slide-title">Prioritization &amp; MVP</h2>
+          <p class="slide-lead">MoSCoW classification separating the core MVP from optional extensions.</p>
+        </div>
+        <div class="slide-num-pill">13 / 15</div>
+      </div>
+
+      <div>
+        <div class="moscow-row reveal d1">
+          <div class="moscow-pill" style="border-top:4px solid var(--teal);">
+            <span class="badge badge--teal">Must-Have</span>
+            <h3>First Usable Release</h3>
+            <p>Essential features required for members and staff on day one.</p>
+          </div>
+          <div class="moscow-pill" style="border-top:4px solid var(--blue);">
+            <span class="badge badge--blue">Should-Have</span>
+            <h3>Valuable Improvements</h3>
+            <p>Operational views that add convenience without blocking launch.</p>
+          </div>
+          <div class="moscow-pill" style="border-top:4px solid var(--faint);">
+            <span class="badge badge--amber">Could-Have</span>
+            <h3>Optional Enhancements</h3>
+            <p>Desirable additions planned once core workflows are stable.</p>
+          </div>
+        </div>
+
+        <div class="mvp-split reveal d2">
+          <div class="card card--teal">
+            <span class="badge badge--teal">MVP Scope (Must-Have)</span>
+            <ul class="mvp-list">
+              <li>✓ Registration &amp; authentication</li>
+              <li>✓ Group-class browsing &amp; booking</li>
+              <li>✓ Membership plans catalogue</li>
+              <li>✓ Capacity validation rules</li>
+              <li>✓ Subscription requests &amp; status</li>
+              <li>✓ Occupancy viewing &amp; staff update</li>
+              <li>✓ Staff payment monitoring</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <span class="badge badge--blue">Optional Extensions</span>
+            <h3 style="font-family:var(--font-display);font-size:24px;color:var(--navy);margin-top:14px;">Should-Have / Post-MVP</h3>
+            <ul class="pillar-list" style="margin-top:18px;padding-top:18px;">
+              <li>Manager reservation overview</li>
+              <li>Detailed payment history</li>
+              <li>Member reservation history</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide-foot">
+        <span class="slide-foot-brand">Salle<span>Fit</span></span>
+        <span>MoSCoW &amp; MVP Definition</span>
+      </footer>
+    </section>
+
+    <!-- === SLIDE 14: PROPOSED INTERFACE & FUTURE IMPROVEMENTS === -->
+    <section class="slide" data-title="Proposed Website Interface and Future Improvements" data-speaker="Student 6" data-notes="[Student 6] Our proposed responsive interface covers five core screens across desktop, tablet, and mobile browsers. Looking beyond the current documented scope, future versions could add online payment gateway integration, automated occupancy counting, notifications, deeper analytics, or a dedicated mobile app.">
+      <!-- Speaker Notes (Student 6): Our proposed responsive interface covers five core screens across desktop, tablet, and mobile browsers. Looking beyond the current documented scope, future versions could add online payment gateway integration, automated occupancy counting, notifications, deeper analytics, or a dedicated mobile app. -->
+      <div class="slide-top reveal">
+        <div>
+          <div class="slide-kicker">13 · Interface &amp; Roadmap</div>
+          <h2 class="slide-title">Proposed Interface &amp; Future Improvements</h2>
+          <p class="slide-lead">Conceptual responsive web views paired with clear post-MVP evolution paths.</p>
+        </div>
+        <div class="slide-num-pill">14 / 15</div>
+      </div>
+
+      <div class="ui-future-grid reveal d1">
+        <div class="mockups-cluster">
+          <div class="mini-ui">
+            <div class="mini-ui-bar"></div>
+            <strong>Member Dashboard</strong>
+            <span>Active plan, next booked class, and live crowd card.</span>
+          </div>
+          <div class="mini-ui">
+            <div class="mini-ui-bar" style="background:var(--blue);"></div>
+            <strong>Membership Plans</strong>
+            <span>Basic, Premium, and Annual comparison cards.</span>
+          </div>
+          <div class="mini-ui">
+            <div class="mini-ui-bar"></div>
+            <strong>Group Classes</strong>
+            <span>Filterable weekly sessions with seats left.</span>
+          </div>
+          <div class="mini-ui">
+            <div class="mini-ui-bar" style="background:var(--blue);"></div>
+            <strong>Gym Occupancy</strong>
+            <span>Headcount meter, crowd level, and update timestamp.</span>
+          </div>
+          <div class="mini-ui">
+            <div class="mini-ui-bar"></div>
+            <strong>Manager Dashboard</strong>
+            <span>Pending payment queue and headcount entry.</span>
+          </div>
+          <div class="mini-ui" style="background:var(--surface-tint);">
+            <span class="badge badge--teal" style="align-self:flex-start;">Responsive Web</span>
+            <strong>Multi-Device UI</strong>
+            <span>Desktop, tablet, and mobile layouts.</span>
+          </div>
+          <div class="mini-ui mini-ui-wide">
+            <div>
+              <strong>Conceptual UI Preview</strong>
+              <span style="display:block;margin-top:4px;">Designed for clean daily workflows without clutter or visual noise.</span>
+            </div>
+            <span class="badge badge--navy">Documented Scope</span>
+          </div>
+        </div>
+
+        <aside class="card card--navy future-box">
+          <span class="badge" style="align-self:flex-start;background:rgba(94,234,212,0.16);color:#5eead4;">Out of Current Scope</span>
+          <h3 style="font-family:var(--font-display);font-size:28px;color:#ffffff;">Possible Future Improvements</h3>
+          <ul class="future-list">
+            <li>1. Online payment gateway integration</li>
+            <li>2. Automated occupancy counting</li>
+            <li>3. Notifications &amp; class reminders</li>
+            <li>4. Detailed reporting &amp; analytics</li>
+            <li>5. Native mobile app or PWA</li>
+          </ul>
+        </aside>
+      </div>
+
+      <footer class="slide-foot">
+        <span class="slide-foot-brand">Salle<span>Fit</span></span>
+        <span>Conceptual Interface vs. Future Roadmap</span>
+      </footer>
+    </section>
+
+    <!-- === SLIDE 15: CONCLUSION === -->
+    <section class="slide slide--closing" data-title="Conclusion" data-speaker="Student 6" data-notes="[Student 6] To conclude, SalleFit brings core gym services into one accessible platform. It gives members clearer membership tracking, keeps classes organized within capacity, makes occupancy visible, and simplifies staff monitoring. Thank you for listening, and our whole team is ready for your questions.">
+      <!-- Speaker Notes (Student 6): To conclude, SalleFit brings core gym services into one accessible platform. It gives members clearer membership tracking, keeps classes organized within capacity, makes occupancy visible, and simplifies staff monitoring. Thank you for listening, and our whole team is ready for your questions. -->
+      <div class="slide-top reveal">
+        <div class="slide-kicker" style="background:rgba(94,234,212,0.14);color:#5eead4;">14 · Summary</div>
+        <div class="slide-num-pill" style="background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.18);color:#e2e8f0;">15 / 15</div>
+      </div>
+
+      <div class="closing-grid reveal d1">
+        <div>
+          <h2 class="closing-title">One clear platform for members and staff.</h2>
+          <p class="closing-lead">SalleFit centralizes memberships, capacity-safe class bookings, and occupancy visibility in a single accessible web application.</p>
+          <div class="closing-qa" data-editable>Thank You — Questions?</div>
+        </div>
+
+        <div class="value-grid">
+          <div class="value-card">
+            <div class="icon-box icon-box--navy" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </div>
+            <h3>Better Member Experience</h3>
+            <p>Transparent plans and clear subscription status at a glance.</p>
+          </div>
+
+          <div class="value-card">
+            <div class="icon-box icon-box--navy" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></svg>
+            </div>
+            <h3>Organized Reservations</h3>
+            <p>Capacity rules prevent overbooking across every group class.</p>
+          </div>
+
+          <div class="value-card">
+            <div class="icon-box icon-box--navy" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </div>
+            <h3>Occupancy Visibility</h3>
+            <p>Members see staff-reported crowd levels and update timestamps.</p>
+          </div>
+
+          <div class="value-card">
+            <div class="icon-box icon-box--navy" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+            </div>
+            <h3>Easier Staff Monitoring</h3>
+            <p>One front-desk view for payment statuses and floor counts.</p>
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide-foot" style="border-top-color:rgba(255,255,255,0.14);color:#94a3b8;">
+        <span class="slide-foot-brand" style="color:#ffffff;">Salle<span style="color:#5eead4;">Fit</span></span>
+        <span>University Software Project Presentation</span>
+      </footer>
+    </section>
+
+  </main>
+</div>
+
+<!-- === SPEAKER NOTES DRAWER === -->
+<aside class="notes-drawer" id="notesDrawer" aria-live="polite">
+  <div class="notes-drawer-head">
+    <span id="notesTitle">Speaker Notes</span>
+    <button class="ctrl-btn" id="notesClose" type="button">Close (N)</button>
+  </div>
+  <p class="notes-drawer-body" id="notesBody"></p>
+</aside>
+
+<!-- === DECK CONTROLS === -->
+<nav class="deck-controls" aria-label="Presentation controls">
+  <button class="ctrl-btn" id="prevBtn" type="button" aria-label="Previous slide">← Prev</button>
+  <span class="ctrl-counter" id="slideCounter">01 / 15</span>
+  <button class="ctrl-btn" id="nextBtn" type="button" aria-label="Next slide">Next →</button>
+  <button class="ctrl-btn" id="notesBtn" type="button" aria-label="Toggle speaker notes">Notes (N)</button>
+</nav>
+
+<script>
+/* === SLIDE PRESENTATION CONTROLLER === */
+class SlidePresentation {
+  constructor() {
+    this.slides = Array.from(document.querySelectorAll('.slide'));
+    this.stage = document.getElementById('deckStage');
+    this.counter = document.getElementById('slideCounter');
+    this.notesDrawer = document.getElementById('notesDrawer');
+    this.notesTitle = document.getElementById('notesTitle');
+    this.notesBody = document.getElementById('notesBody');
+    this.notesBtn = document.getElementById('notesBtn');
+    this.currentSlide = 0;
+    this.wheelLock = false;
+
+    this.setupStageScale();
+    this.setupKeyboardNav();
+    this.setupTouchNav();
+    this.setupWheelNav();
+    this.setupButtons();
+    this.showSlide(0);
+  }
+
+  setupStageScale() {
+    const scale = () => {
+      const factor = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+      const x = (window.innerWidth - 1920 * factor) / 2;
+      const y = (window.innerHeight - 1080 * factor) / 2;
+      this.stage.style.transform = `translate(${x}px, ${y}px) scale(${factor})`;
+    };
+    scale();
+    window.addEventListener('resize', scale);
+  }
+
+  setupButtons() {
+    document.getElementById('prevBtn').addEventListener('click', () => this.showSlide(this.currentSlide - 1));
+    document.getElementById('nextBtn').addEventListener('click', () => this.showSlide(this.currentSlide + 1));
+    const toggleNotes = () => {
+      const open = this.notesDrawer.classList.toggle('open');
+      this.notesBtn.classList.toggle('is-active', open);
+    };
+    this.notesBtn.addEventListener('click', toggleNotes);
+    document.getElementById('notesClose').addEventListener('click', toggleNotes);
+  }
+
+  setupKeyboardNav() {
+    document.addEventListener('keydown', (e) => {
+      if (e.target && e.target.getAttribute && e.target.getAttribute('contenteditable') === 'true') return;
+      if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+        e.preventDefault();
+        this.showSlide(this.currentSlide + 1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        this.showSlide(this.currentSlide - 1);
+      } else if (e.key === 'Home') {
+        this.showSlide(0);
+      } else if (e.key === 'End') {
+        this.showSlide(this.slides.length - 1);
+      } else if (e.key === 'n' || e.key === 'N') {
+        const open = this.notesDrawer.classList.toggle('open');
+        this.notesBtn.classList.toggle('is-active', open);
+      }
+    });
+  }
+
+  setupTouchNav() {
+    let startX = 0;
+    document.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; }, { passive: true });
+    document.addEventListener('touchend', (e) => {
+      const delta = e.changedTouches[0].clientX - startX;
+      if (Math.abs(delta) > 45) {
+        this.showSlide(this.currentSlide + (delta < 0 ? 1 : -1));
+      }
+    }, { passive: true });
+  }
+
+  setupWheelNav() {
+    document.addEventListener('wheel', (e) => {
+      if (this.wheelLock || Math.abs(e.deltaY) < 24) return;
+      this.wheelLock = true;
+      this.showSlide(this.currentSlide + (e.deltaY > 0 ? 1 : -1));
+      window.setTimeout(() => { this.wheelLock = false; }, 380);
+    }, { passive: true });
+  }
+
+  showSlide(index) {
+    this.currentSlide = Math.max(0, Math.min(index, this.slides.length - 1));
+    this.slides.forEach((slide, i) => {
+      const on = i === this.currentSlide;
+      slide.classList.toggle('active', on);
+      slide.classList.toggle('visible', on);
+    });
+    const active = this.slides[this.currentSlide];
+    const num = String(this.currentSlide + 1).padStart(2, '0');
+    const total = String(this.slides.length).padStart(2, '0');
+    this.counter.textContent = `${num} / ${total}`;
+    const speaker = active.dataset.speaker ? `${active.dataset.speaker} · ` : '';
+    this.notesTitle.textContent = `${speaker}Slide ${this.currentSlide + 1}: ${active.dataset.title || ''}`;
+    this.notesBody.textContent = active.dataset.notes || '';
+  }
+}
+
+/* === INLINE TEXT EDITOR === */
+class InlineEditor {
+  constructor() {
+    this.STORAGE_KEY = 'sallefit.presentation.v2.edits';
+    this.isActive = false;
+    this.toggleBtn = document.getElementById('editToggle');
+    this.hotzone = document.querySelector('.edit-hotzone');
+    this.fields = Array.from(document.querySelectorAll('[data-editable]'));
+    this.restore();
+    this.bindEvents();
+  }
+
+  restore() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(this.STORAGE_KEY) || '{}');
+      this.fields.forEach((el, idx) => {
+        if (typeof saved[idx] === 'string') el.textContent = saved[idx];
+      });
+    } catch {
+      // Ignore invalid local edits
+    }
+  }
+
+  save() {
+    try {
+      const payload = {};
+      this.fields.forEach((el, idx) => { payload[idx] = el.textContent; });
+      localStorage.setItem(this.STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // Ignore storage failures
+    }
+  }
+
+  toggleEditMode() {
+    this.isActive = !this.isActive;
+    document.body.classList.toggle('editing-active', this.isActive);
+    this.toggleBtn.classList.toggle('active', this.isActive);
+    this.toggleBtn.textContent = this.isActive ? 'Done editing (E)' : 'Edit text (E)';
+    this.fields.forEach((el) => {
+      el.setAttribute('contenteditable', this.isActive ? 'true' : 'false');
+    });
+    if (!this.isActive) this.save();
+  }
+
+  bindEvents() {
+    let hideTimeout = null;
+    this.toggleBtn.addEventListener('click', () => this.toggleEditMode());
+    this.hotzone.addEventListener('mouseenter', () => {
+      clearTimeout(hideTimeout);
+      this.toggleBtn.classList.add('show');
+    });
+    this.hotzone.addEventListener('mouseleave', () => {
+      hideTimeout = setTimeout(() => {
+        if (!this.isActive) this.toggleBtn.classList.remove('show');
+      }, 400);
+    });
+    this.toggleBtn.addEventListener('mouseenter', () => clearTimeout(hideTimeout));
+    this.toggleBtn.addEventListener('mouseleave', () => {
+      hideTimeout = setTimeout(() => {
+        if (!this.isActive) this.toggleBtn.classList.remove('show');
+      }, 400);
+    });
+    this.hotzone.addEventListener('click', () => this.toggleEditMode());
+    document.addEventListener('keydown', (e) => {
+      if ((e.key === 'e' || e.key === 'E') && !(e.target && e.target.getAttribute && e.target.getAttribute('contenteditable') === 'true')) {
+        this.toggleEditMode();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && this.isActive) {
+        e.preventDefault();
+        this.save();
+      }
+    });
+    this.fields.forEach((el) => el.addEventListener('input', () => this.save()));
+  }
+}
+
+new SlidePresentation();
+new InlineEditor();
+</script>
+</body>
+</html>

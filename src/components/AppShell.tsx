@@ -10,6 +10,7 @@ import {
   LogOut,
   Menu,
   RotateCcw,
+  Settings,
   Ticket,
   Users,
   Wallet,
@@ -20,6 +21,8 @@ import { Avatar } from './ui'
 import { ConfirmDialog } from './ConfirmDialog'
 import { useApp } from '../store/AppStore'
 import { useToast } from './Toast'
+import { SAMPLE_MEMBER_EMAIL, SAMPLE_PASSWORD, SAMPLE_STAFF_EMAIL } from '../data/seed'
+import { roleHome } from '../lib/domain'
 
 const memberNav = [
   { to: '/member', label: 'Overview', icon: LayoutDashboard, end: true },
@@ -32,7 +35,7 @@ const memberNav = [
 
 const staffNav = [
   { to: '/staff', label: 'Overview', icon: LayoutDashboard, end: true },
-  { to: '/staff/payments', label: 'Payments', icon: Wallet },
+  { to: '/staff/payments', label: 'Billing & requests', icon: Wallet },
   { to: '/staff/occupancy', label: 'Occupancy', icon: Users },
   { to: '/staff/reservations', label: 'Reservations', icon: ClipboardList },
 ]
@@ -43,6 +46,7 @@ export function AppShell() {
   const navigate = useNavigate()
   const location = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const [confirmReset, setConfirmReset] = useState(false)
 
   useEffect(() => {
@@ -55,14 +59,25 @@ export function AppShell() {
 
   const logout = () => {
     actions.logout()
-    push('info', 'Signed out', 'Your demo data is still saved on this device.')
+    push('info', 'Signed out', 'Your session has ended.')
     navigate('/')
   }
 
-  const reset = () => {
-    actions.resetDemo()
+  const switchProfile = (role: 'member' | 'staff') => {
+    const email = role === 'member' ? SAMPLE_MEMBER_EMAIL : SAMPLE_STAFF_EMAIL
+    const result = actions.login(email, SAMPLE_PASSWORD)
+    if (result.ok) {
+      setSettingsOpen(false)
+      push('success', `Switched to ${result.user.name}.`)
+      navigate(roleHome(result.user.role), { replace: true })
+    }
+  }
+
+  const restore = () => {
+    actions.restoreSeed()
     setConfirmReset(false)
-    push('info', 'Demo data reset', 'Seed accounts, classes, payments and occupancy restored.')
+    setSettingsOpen(false)
+    push('info', 'Club data restored', 'Initial member profiles, classes, and occupancy restored.')
     navigate('/')
   }
 
@@ -81,7 +96,7 @@ export function AppShell() {
           </button>
         </div>
 
-        <p className="sidebar__workspace">{user.role === 'staff' ? 'Staff workspace' : 'Member workspace'}</p>
+        <p className="sidebar__workspace">{user.role === 'staff' ? 'Front desk' : 'Member portal'}</p>
 
         <nav className="sidebar__nav" aria-label="Main">
           {nav.map((item) => (
@@ -102,16 +117,16 @@ export function AppShell() {
             <Avatar name={user.name} size={38} />
             <div>
               <strong>{user.name}</strong>
-              <span>{user.role === 'staff' ? 'Manager / staff' : 'Member'}</span>
+              <span>{user.role === 'staff' ? 'Club manager' : 'Member'}</span>
             </div>
           </div>
-          <button className="sidebar__action" onClick={logout}>
-            <LogOut size={17} aria-hidden />
-            Sign out
+          <button className="sidebar__action" onClick={() => setSettingsOpen(true)}>
+            <Settings size={16} aria-hidden />
+            Account settings
           </button>
-          <button className="sidebar__action sidebar__action--quiet" onClick={() => setConfirmReset(true)}>
-            <RotateCcw size={16} aria-hidden />
-            Reset demo data
+          <button className="sidebar__action" onClick={logout}>
+            <LogOut size={16} aria-hidden />
+            Sign out
           </button>
         </div>
       </aside>
@@ -131,17 +146,86 @@ export function AppShell() {
           <Outlet />
         </main>
         <footer className="app-footer">
-          <span>SalleFit prototype · demonstration data only</span>
-          <Link to="/">About SalleFit</Link>
+          <span>SalleFit · 28 Rue Oberkampf, Paris</span>
+          <Link to="/">Club home</Link>
         </footer>
       </div>
 
+      {settingsOpen ? (
+        <div className="modal-backdrop" onClick={() => setSettingsOpen(false)}>
+          <div
+            className="modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="settings-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 id="settings-title">Account & workspace settings</h2>
+            <p>
+              Signed in as <strong>{user.name}</strong> ({user.email}).
+            </p>
+
+            <div style={{ marginTop: 18, display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--muted)' }}>
+                Switch sample profile
+              </span>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <button
+                  type="button"
+                  className="btn btn--secondary btn--sm"
+                  style={{ flex: 1 }}
+                  onClick={() => switchProfile('member')}
+                >
+                  Member view
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--secondary btn--sm"
+                  style={{ flex: 1 }}
+                  onClick={() => switchProfile('staff')}
+                >
+                  Staff view
+                </button>
+              </div>
+            </div>
+
+            <div
+              style={{
+                marginTop: 18,
+                paddingTop: 16,
+                borderTop: '1px solid var(--line)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 12,
+              }}
+            >
+              <button
+                type="button"
+                className="btn btn--ghost btn--sm"
+                onClick={() => setConfirmReset(true)}
+              >
+                <RotateCcw size={15} aria-hidden />
+                Restore initial club data
+              </button>
+              <button
+                type="button"
+                className="btn btn--primary btn--sm"
+                onClick={() => setSettingsOpen(false)}
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
       <ConfirmDialog
         open={confirmReset}
-        title="Reset the demo?"
-        body="This clears every account, reservation, request and occupancy update you created in this browser, then restores the seed data."
-        confirmLabel="Reset demo data"
-        onConfirm={reset}
+        title="Restore initial club data?"
+        body="This clears bookings, new member profiles, and occupancy changes saved in this browser and restores the starting club state."
+        confirmLabel="Restore data"
+        onConfirm={restore}
         onCancel={() => setConfirmReset(false)}
       />
     </div>

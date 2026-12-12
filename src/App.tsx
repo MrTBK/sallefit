@@ -1,10 +1,9 @@
-import { useEffect, useState } from 'react'
 import { HashRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import { AppShell } from './components/AppShell'
-import { BrandMark } from './components/Brand'
 import { AppStoreProvider, useApp } from './store/AppStore'
 import { ToastProvider } from './components/Toast'
 import { roleHome } from './lib/domain'
+import { useSmoothScroll } from './lib/motion'
 import { Landing } from './pages/Landing'
 import { Login } from './pages/Login'
 import { Register } from './pages/Register'
@@ -36,29 +35,8 @@ function RequireRole({ role }: { role: 'member' | 'staff' }) {
   return <Outlet />
 }
 
-function BootSplash() {
-  return (
-    <div className="boot" role="status" aria-label="Loading SalleFit">
-      <div className="boot__brand">
-        <BrandMark size={44} />
-        <span>SalleFit</span>
-      </div>
-      <div className="boot__bar">
-        <span />
-      </div>
-    </div>
-  )
-}
-
 export default function App() {
-  const [booting, setBooting] = useState(true)
-
-  useEffect(() => {
-    const t = window.setTimeout(() => setBooting(false), 420)
-    return () => window.clearTimeout(t)
-  }, [])
-
-  if (booting) return <BootSplash />
+  useSmoothScroll()
 
   return (
     <HashRouter>

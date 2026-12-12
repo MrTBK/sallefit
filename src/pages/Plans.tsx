@@ -97,8 +97,7 @@ export function Plans() {
       </div>
 
       <p className="page-note">
-        A subscription request records the member and plan and gives you a status to follow. Payment
-        processing is outside this prototype.
+        Membership requests are reviewed by our reception team and settled at the club desk.
       </p>
     </div>
   )

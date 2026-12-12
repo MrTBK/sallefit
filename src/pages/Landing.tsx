@@ -1,28 +1,37 @@
+import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
   CalendarDays,
-  CircleCheck,
   Clock,
   CreditCard,
   Gauge,
-  Info,
+  MapPin,
   ShieldCheck,
   Users,
 } from 'lucide-react'
 import { SiteHeader } from '../components/SiteHeader'
 import { Brand } from '../components/Brand'
-import { Badge, Meter } from '../components/ui'
+import { Badge, Meter, SpotlightCard } from '../components/ui'
 import { useApp } from '../store/AppStore'
-import { occupancyLevel, upcomingClasses } from '../lib/domain'
-import { crowdCopy, formatClassDate, formatRelative, formatTimeRange } from '../lib/format'
+import { availablePlans, occupancyLevel, upcomingClasses } from '../lib/domain'
+import { crowdCopy, formatClassDate, formatMoney, formatRelative, formatTimeRange } from '../lib/format'
+import { scrollToSection, useHeroReveal } from '../lib/motion'
+import heroClubImg from '../assets/hero-club.jpg'
+import studioClassesImg from '../assets/studio-classes.jpg'
 
 export function Landing() {
   const { state } = useApp()
+  const heroRef = useRef<HTMLElement>(null)
+  useHeroReveal(heroRef)
+
   const { occupancy } = state
   const level = occupancyLevel(occupancy.count, occupancy.capacity)
   const crowd = crowdCopy[level]
-  const nextClass = upcomingClasses(state.classes)[0]
+  const upcoming = upcomingClasses(state.classes)
+  const nextClass = upcoming[0]
+  const previewClasses = upcoming.slice(0, 3)
+  const plans = availablePlans(state.plans)
   const remaining = nextClass ? nextClass.capacity - nextClass.booked : 0
 
   return (
@@ -30,34 +39,44 @@ export function Landing() {
       <SiteHeader />
 
       <main>
-        <section className="hero">
+        <section className="hero" ref={heroRef}>
           <div className="container hero__grid">
             <div className="hero__copy">
-              <h1>Your training week, in one clear place.</h1>
-              <p className="lede">
-                Compare memberships, reserve a class and check how busy the gym is before you leave
-                the house. SalleFit puts the member journey and the front desk on the same page.
+              <p className="hero__club-line" data-reveal>
+                <MapPin size={15} aria-hidden /> 28 Rue Oberkampf, Paris · Open 06:00–22:30
               </p>
-              <div className="hero__actions">
+              <h1 data-reveal>Your training week, in one clear place.</h1>
+              <p className="lede" data-reveal>
+                Compare memberships, reserve small-group classes, and check live gym floor
+                occupancy before you leave home. SalleFit connects your training routine with our
+                front desk.
+              </p>
+              <div className="hero__actions" data-reveal>
                 <Link to="/register" className="btn btn--primary btn--lg">
-                  Create your account
+                  Join SalleFit
                   <ArrowRight size={18} aria-hidden />
                 </Link>
                 <Link to="/login" className="btn btn--secondary btn--lg">
-                  Explore the demo
+                  Member sign in
                 </Link>
               </div>
-              <p className="hero__note">
+              <p className="hero__note" data-reveal>
                 <ShieldCheck size={17} aria-hidden />
-                Demo accounts for both roles. No card details required.
+                No hidden lock-in. Manage your plan and bookings directly online.
               </p>
             </div>
 
-            <div className="hero-visual">
-              <span className="sample-flag">Sample member view</span>
+            <div className="hero-visual" data-reveal>
+              <div className="hero-photo-frame">
+                <img
+                  src={heroClubImg}
+                  alt="SalleFit main training floor with oak parquet, arched windows, and strength racks"
+                />
+              </div>
+
               <div className="hero-panel">
                 <div className="hero-panel__head">
-                  <span>Today at SalleFit</span>
+                  <span>Live floor status</span>
                   <Badge tone={level === 'quiet' ? 'success' : level === 'full' ? 'danger' : 'warning'}>
                     {crowd.label}
                   </Badge>
@@ -67,7 +86,7 @@ export function Landing() {
                   <div className="hero-occ__number">
                     <strong>{occupancy.count}</strong>
                     <span>/ {occupancy.capacity}</span>
-                    <p>people in the gym</p>
+                    <p>members currently training</p>
                   </div>
                   <Meter
                     value={occupancy.count}
@@ -87,25 +106,17 @@ export function Landing() {
                       <strong>{nextClass.startTime}</strong>
                     </div>
                     <div className="hero-class__body">
-                      <span>Your next class</span>
+                      <span>Next group session</span>
                       <strong>{nextClass.name}</strong>
                       <p>
                         {formatTimeRange(nextClass.startTime, nextClass.durationMin)} · {nextClass.room}
                       </p>
                     </div>
-                    <Badge tone={remaining <= 2 ? 'warning' : 'success'}>{remaining} left</Badge>
+                    <Badge tone={remaining <= 2 ? 'warning' : 'success'}>
+                      {remaining > 0 ? `${remaining} left` : 'Full'}
+                    </Badge>
                   </div>
                 ) : null}
-              </div>
-
-              <div className="hero-float hero-float--confirm">
-                <span className="hero-float__icon hero-float__icon--green">
-                  <CircleCheck size={18} aria-hidden />
-                </span>
-                <div>
-                  <span>Place confirmed</span>
-                  <strong>{nextClass ? nextClass.name : 'Yoga Flow'}</strong>
-                </div>
               </div>
             </div>
           </div>
@@ -114,70 +125,117 @@ export function Landing() {
         <section className="section" id="modules">
           <div className="container">
             <div className="section-head">
-              <h2>Everything the gym day needs.</h2>
+              <h2>Built around how you actually train.</h2>
               <p>
-                Three modules cover the work that usually lives across a paper diary, a payment
-                sheet and a busy front desk.
+                Strength floor, coached studio sessions, and transparent front-desk billing in one
+                quiet club portal.
               </p>
             </div>
 
-            <div className="module-grid">
-              <article className="module">
-                <div className="module__top">
-                  <span className="module__icon">
-                    <CreditCard size={22} aria-hidden />
-                  </span>
-                  <span className="module__meta">Members</span>
+            <div className="bento-grid">
+              <SpotlightCard className="bento-card--wide bento-studio">
+                <div className="bento-studio__media">
+                  <img
+                    src={studioClassesImg}
+                    alt="SalleFit studio room with mats, kettlebells, and natural daylight"
+                  />
                 </div>
-                <h3>Memberships and payments</h3>
-                <p>
-                  Members compare plans, send a subscription request and follow its status. Staff
-                  see recorded payments and the ones still pending.
-                </p>
-                <ul className="check-list">
-                  <li>Plan name, price, duration and benefits</li>
-                  <li>Request status for each member</li>
-                  <li>Payment records with clear pending rows</li>
-                </ul>
-              </article>
+                <div className="bento-studio__body">
+                  <div className="module__top">
+                    <span className="module__icon">
+                      <CalendarDays size={20} aria-hidden />
+                    </span>
+                    <span className="module__meta">Studio 1 & 2</span>
+                  </div>
+                  <h3>Coached studio classes</h3>
+                  <p>
+                    Small-group Yoga, Spinning, HIIT, and Pilates led by our resident coaches.
+                    Live seat counts stay accurate down to the last mat.
+                  </p>
+                  <ul className="check-list">
+                    <li>Instant spot confirmation and easy cancellation</li>
+                    <li>10 to 16 spots per session for real coaching</li>
+                  </ul>
+                </div>
+              </SpotlightCard>
 
-              <article className="module">
+              <SpotlightCard className="bento-card bento-card--narrow">
                 <div className="module__top">
                   <span className="module__icon">
-                    <CalendarDays size={22} aria-hidden />
+                    <Clock size={20} aria-hidden />
                   </span>
-                  <span className="module__meta">Bookings</span>
+                  <span className="module__meta">This week</span>
                 </div>
-                <h3>Classes and reservations</h3>
-                <p>
-                  A weekly schedule with real capacity. Members reserve a place when one remains,
-                  and a full class closes the door with a clear explanation.
-                </p>
-                <ul className="check-list">
-                  <li>Yoga, spinning, HIIT and Pilates</li>
-                  <li>Live places remaining on every class</li>
-                  <li>Reservation list for members and staff</li>
-                </ul>
-              </article>
+                <h3>Upcoming sessions</h3>
+                <div className="bento-mini-schedule">
+                  {previewClasses.map((session) => {
+                    const left = Math.max(0, session.capacity - session.booked)
+                    return (
+                      <div key={session.id} className="bento-mini-row">
+                        <div>
+                          <strong>{session.name}</strong>
+                          <span>
+                            {formatClassDate(session.date)} · {session.startTime} · {session.instructor}
+                          </span>
+                        </div>
+                        <Badge tone={left === 0 ? 'danger' : left <= 2 ? 'warning' : 'success'}>
+                          {left === 0 ? 'Full' : `${left} open`}
+                        </Badge>
+                      </div>
+                    )
+                  })}
+                </div>
+              </SpotlightCard>
 
-              <article className="module">
+              <SpotlightCard className="bento-card bento-card--narrow">
                 <div className="module__top">
                   <span className="module__icon">
-                    <Gauge size={22} aria-hidden />
+                    <Gauge size={20} aria-hidden />
                   </span>
-                  <span className="module__meta">Front desk</span>
+                  <span className="module__meta">Rue Oberkampf</span>
                 </div>
-                <h3>Gym occupancy</h3>
+                <h3>Floor capacity and hours</h3>
                 <p>
-                  Staff enter the current headcount. Members see that number, a crowd level and the
-                  exact time of the last update.
+                  Our front desk updates the training floor count throughout the day so you can
+                  choose quiet hours for heavy lifts or steady evening sessions.
                 </p>
-                <ul className="check-list">
-                  <li>Manual staff update, no sensors</li>
-                  <li>Timestamp on every change</li>
-                  <li>Member view updates immediately</li>
-                </ul>
-              </article>
+                <div className="club-hours">
+                  <div>
+                    <span>Mon – Fri</span>
+                    <strong>06:00 – 22:30</strong>
+                  </div>
+                  <div>
+                    <span>Sat – Sun</span>
+                    <strong>08:00 – 20:00</strong>
+                  </div>
+                </div>
+              </SpotlightCard>
+
+              <SpotlightCard className="bento-card bento-card--wide">
+                <div className="module__top">
+                  <span className="module__icon">
+                    <CreditCard size={20} aria-hidden />
+                  </span>
+                  <span className="module__meta">Memberships</span>
+                </div>
+                <h3>Clear plans without surprises</h3>
+                <p>
+                  Compare access levels, send a membership request from your account, and follow
+                  approval and billing status with the front desk.
+                </p>
+                <div className="bento-pricing">
+                  {plans.map((plan) => (
+                    <div
+                      key={plan.id}
+                      className={`bento-tier${plan.featured ? ' bento-tier--featured' : ''}`}
+                    >
+                      <span>{plan.name}</span>
+                      <strong>{formatMoney(plan.price)}</strong>
+                      <small>per {plan.billing}</small>
+                    </div>
+                  ))}
+                </div>
+              </SpotlightCard>
             </div>
           </div>
         </section>
@@ -185,13 +243,13 @@ export function Landing() {
         <section className="section section--journey" id="journey">
           <div className="container journey">
             <div className="journey__intro">
-              <h2>From browsing to booked in three steps.</h2>
+              <h2>From signup to your first class in three steps.</h2>
               <p>
-                The member path is short on purpose. Each step keeps the next action visible, whether
-                that is choosing a plan or finding a class with room.
+                Create your member profile in a minute, pick the plan that matches your routine,
+                and reserve your first session right away.
               </p>
               <Link to="/register" className="text-link">
-                Start with an account <ArrowRight size={16} aria-hidden />
+                Create your account <ArrowRight size={16} aria-hidden />
               </Link>
             </div>
 
@@ -201,28 +259,28 @@ export function Landing() {
                 <div>
                   <h3>Choose a membership</h3>
                   <p>
-                    Compare duration, price and benefits, then send a subscription request for the
-                    plan that fits.
+                    Compare Basic, Premium, and Annual access, then submit your plan request to the
+                    club desk.
                   </p>
                 </div>
               </li>
               <li>
                 <span className="steps__num">2</span>
                 <div>
-                  <h3>Track the request</h3>
+                  <h3>Get verified at reception</h3>
                   <p>
-                    The request keeps its member and plan association, and its status stays visible
-                    in the member area.
+                    Staff approve your request and record your payment status cleanly inside your
+                    member profile.
                   </p>
                 </div>
               </li>
               <li>
                 <span className="steps__num">3</span>
                 <div>
-                  <h3>Book your next class</h3>
+                  <h3>Book and train</h3>
                   <p>
-                    Pick a session with places left. Capacity is checked before the reservation is
-                    confirmed.
+                    Reserve spots in upcoming classes, cancel anytime if plans change, and check the
+                    floor headcount before arriving.
                   </p>
                 </div>
               </li>
@@ -235,25 +293,25 @@ export function Landing() {
             <div className="staff-band__copy">
               <h2>Front desk clarity, without the clipboard.</h2>
               <p>
-                Staff get one operational view: which payments need attention, how many people are
-                in the building, and which classes are filling up.
+                Our reception and coaching team share one workspace to approve new memberships,
+                settle pending payments, update floor headcount, and track class attendance.
               </p>
               <ul className="check-list check-list--light">
-                <li>Pending payments stand out before anything else</li>
-                <li>Occupancy updates record the value, time and author</li>
-                <li>Class reservations appear as a marked secondary view</li>
+                <li>Pending membership requests and payments sorted by priority</li>
+                <li>Instant floor headcount updates synced to member screens</li>
+                <li>Live roster across every studio session</li>
               </ul>
               <Link to="/login" className="btn btn--light btn--lg">
-                Open the staff demo
+                Staff sign in
                 <ArrowRight size={18} aria-hidden />
               </Link>
             </div>
 
-            <div className="staff-preview" aria-label="Preview of the staff workspace">
+            <div className="staff-preview" aria-label="Club operations overview">
               <div className="staff-preview__panel">
                 <div className="staff-preview__head">
-                  <span>Recorded payments</span>
-                  <Badge tone="warning">2 pending</Badge>
+                  <span>Pending desk items</span>
+                  <Badge tone="warning">2 due</Badge>
                 </div>
                 <div className="mini-row">
                   <span>Lina Petit</span>
@@ -274,17 +332,18 @@ export function Landing() {
 
               <div className="staff-preview__panel staff-preview__panel--occ">
                 <div className="staff-preview__head">
-                  <span>Occupancy update</span>
-                  <Badge tone="success">Saved</Badge>
+                  <span>Floor headcount</span>
+                  <Badge tone="success">Current</Badge>
                 </div>
                 <div className="occ-preview">
                   <div>
-                    <strong>32</strong>
-                    <span>/ 60</span>
+                    <strong>{occupancy.count}</strong>
+                    <span>/ {occupancy.capacity}</span>
                   </div>
-                  <Meter value={32} max={60} label="Occupancy preview" />
+                  <Meter value={occupancy.count} max={occupancy.capacity} label="Occupancy preview" />
                   <p>
-                    <Users size={14} aria-hidden /> Updated by Thomas Bernard · 12 min ago
+                    <Users size={14} aria-hidden /> Logged by {occupancy.updatedBy} ·{' '}
+                    {formatRelative(occupancy.updatedAt)}
                   </p>
                 </div>
               </div>
@@ -292,29 +351,18 @@ export function Landing() {
           </div>
         </section>
 
-        <section className="scope-strip">
-          <div className="container scope-strip__inner">
-            <Info size={20} aria-hidden />
-            <p>
-              <strong>Clear scope.</strong> SalleFit records payments but does not process cards.
-              Occupancy is entered by staff, not detected by cameras or sensors. The reservations
-              overview for managers is a listed Should-have.
-            </p>
-          </div>
-        </section>
-
         <section className="cta">
           <div className="container cta__inner">
             <div>
-              <h2>Try the whole journey.</h2>
-              <p>Sign in as a member or as staff. The demo data is ready and reversible.</p>
+              <h2>Ready for your next session?</h2>
+              <p>Sign in to manage your bookings, or open a new member account today.</p>
             </div>
             <div className="cta__actions">
-              <Link to="/login" className="btn btn--primary btn--lg">
-                Use a demo account
+              <Link to="/register" className="btn btn--light btn--lg">
+                Join SalleFit
               </Link>
-              <Link to="/register" className="btn btn--secondary btn--lg">
-                Create a member account
+              <Link to="/login" className="btn btn--secondary btn--lg">
+                Sign in
               </Link>
             </div>
           </div>
@@ -325,17 +373,20 @@ export function Landing() {
         <div className="container site-footer__inner">
           <div>
             <Brand />
-            <p>Memberships, group classes and occupancy for one gym.</p>
+            <p>28 Rue Oberkampf, 75011 Paris · bonjour@sallefit.fr</p>
           </div>
           <div className="site-footer__links">
-            <Link to="/login">Sign in</Link>
+            <Link to="/login">Member & staff sign in</Link>
             <Link to="/register">Create account</Link>
-            <a href="#modules">Modules</a>
-            <a href="#staff">For staff</a>
+            <a href="#modules" onClick={scrollToSection('modules')}>
+              Club overview
+            </a>
+            <a href="#staff" onClick={scrollToSection('staff')}>
+              Front desk
+            </a>
           </div>
           <p className="site-footer__note">
-            Prototype built from the SALLEFIT Jira backlog. All people, payments and classes shown
-            are demonstration data.
+            SalleFit Athletic Club · Open Mon–Fri 06:00–22:30, Sat–Sun 08:00–20:00.
           </p>
         </div>
       </footer>

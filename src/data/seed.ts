@@ -20,9 +20,9 @@ function daysAgo(days: number, now = new Date()): string {
   return new Date(now.getTime() - days * 86_400_000).toISOString()
 }
 
-export const DEMO_MEMBER_EMAIL = 'member@sallefit.app'
-export const DEMO_STAFF_EMAIL = 'staff@sallefit.app'
-export const DEMO_PASSWORD = 'demo1234'
+export const SAMPLE_MEMBER_EMAIL = 'member@sallefit.app'
+export const SAMPLE_STAFF_EMAIL = 'staff@sallefit.app'
+export const SAMPLE_PASSWORD = 'sallefit2026'
 
 const plans: Plan[] = [
   {
@@ -74,8 +74,8 @@ function makeUsers(now: Date): User[] {
     {
       id: 'user-member',
       name: 'Camille Martin',
-      email: DEMO_MEMBER_EMAIL,
-      password: DEMO_PASSWORD,
+      email: SAMPLE_MEMBER_EMAIL,
+      password: SAMPLE_PASSWORD,
       role: 'member',
       joinedAt: daysAgo(214, now),
       activePlanId: 'plan-premium',
@@ -83,8 +83,8 @@ function makeUsers(now: Date): User[] {
     {
       id: 'user-staff',
       name: 'Thomas Bernard',
-      email: DEMO_STAFF_EMAIL,
-      password: DEMO_PASSWORD,
+      email: SAMPLE_STAFF_EMAIL,
+      password: SAMPLE_PASSWORD,
       role: 'staff',
       joinedAt: daysAgo(480, now),
       activePlanId: null,
@@ -256,7 +256,7 @@ function makeClasses(now: Date): ClassSession[] {
 function makeReservations(now: Date): Reservation[] {
   return [
     {
-      id: 'res-demo-yoga',
+      id: 'res-camille-yoga',
       classId: 'cls-yoga-evening',
       memberId: 'user-member',
       createdAt: daysAgo(1, now),
@@ -291,7 +291,14 @@ function makePayments(now: Date): Payment[] {
 function makeRequests(now: Date): SubscriptionRequest[] {
   return [
     {
-      id: 'req-demo-premium',
+      id: 'req-nina-premium',
+      memberId: 'user-nina',
+      planId: 'plan-premium',
+      status: 'pending',
+      requestedAt: daysAgo(1, now),
+    },
+    {
+      id: 'req-camille-premium',
       memberId: 'user-member',
       planId: 'plan-premium',
       status: 'approved',

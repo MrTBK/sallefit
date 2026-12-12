@@ -3,7 +3,10 @@ import { makeSeedState } from '../src/data/seed'
 import {
   authenticate,
   bookClass,
+  cancelReservation,
+  decideSubscriptionRequest,
   filterPayments,
+  markPaymentPaid,
   occupancyLevel,
   submitSubscription,
   updateOccupancy,
@@ -73,12 +76,12 @@ describe('registration', () => {
 })
 
 describe('authentication', () => {
-  it('signs in the demo member', () => {
-    expect(authenticate(makeSeedState(), 'member@sallefit.app', 'demo1234')?.role).toBe('member')
+  it('signs in the member account', () => {
+    expect(authenticate(makeSeedState(), 'member@sallefit.app', 'sallefit2026')?.role).toBe('member')
   })
 
   it('is case-insensitive on email', () => {
-    expect(authenticate(makeSeedState(), 'Staff@SalleFit.app', 'demo1234')?.role).toBe('staff')
+    expect(authenticate(makeSeedState(), 'Staff@SalleFit.app', 'sallefit2026')?.role).toBe('staff')
   })
 
   it('rejects a wrong password', () => {
@@ -120,6 +123,22 @@ describe('class booking', () => {
     const result = mustSucceed(bookClass(state, almost.id, MEMBER))
     expect(result.state.classes.find((c) => c.id === almost.id)!.booked).toBe(almost.capacity)
   })
+
+  it('cancels an existing reservation and frees the class spot', () => {
+    const state = makeSeedState()
+    const existing = state.reservations.find((r) => r.memberId === MEMBER)!
+    const beforeBooked = state.classes.find((c) => c.id === existing.classId)!.booked
+    const result = mustSucceed(cancelReservation(state, existing.id, MEMBER))
+    expect(result.state.reservations.some((r) => r.id === existing.id)).toBe(false)
+    expect(result.state.classes.find((c) => c.id === existing.classId)!.booked).toBe(beforeBooked - 1)
+  })
+
+  it('rejects cancelling another member reservation', () => {
+    const state = makeSeedState()
+    const other = state.reservations.find((r) => r.memberId !== MEMBER)!
+    const result = mustFail(cancelReservation(state, other.id, MEMBER))
+    expect(result.state).toBe(state)
+  })
 })
 
 describe('subscription requests', () => {
@@ -140,6 +159,31 @@ describe('subscription requests', () => {
     const state = makeSeedState()
     const result = submitSubscription(state, MEMBER, 'plan-ghost')
     expect(mustFail(result).error).toBeTruthy()
+  })
+
+  it('approves a pending request, activates plan, and logs a pending payment', () => {
+    const state = makeSeedState()
+    const pending = mustSucceed(submitSubscription(state, MEMBER, 'plan-basic'))
+    const decidedAt = new Date('2026-12-10T10:00:00Z')
+    const approved = mustSucceed(decideSubscriptionRequest(pending.state, pending.request.id, 'approved', decidedAt))
+    const req = approved.state.requests.find((r) => r.id === pending.request.id)!
+    expect(req.status).toBe('approved')
+    expect(req.decidedAt).toBe('2026-12-10T10:00:00.000Z')
+    expect(approved.state.users.find((u) => u.id === MEMBER)!.activePlanId).toBe('plan-basic')
+    expect(approved.state.payments[0]).toMatchObject({
+      memberId: MEMBER,
+      amount: 29,
+      status: 'pending',
+    })
+  })
+
+  it('rejects a pending request without changing activePlanId', () => {
+    const state = makeSeedState()
+    const pending = mustSucceed(submitSubscription(state, MEMBER, 'plan-basic'))
+    const rejected = mustSucceed(decideSubscriptionRequest(pending.state, pending.request.id, 'rejected'))
+    expect(rejected.state.requests.find((r) => r.id === pending.request.id)!.status).toBe('rejected')
+    expect(rejected.state.users.find((u) => u.id === MEMBER)!.activePlanId).toBe('plan-premium')
+    expect(rejected.state.payments).toHaveLength(state.payments.length)
   })
 })
 
@@ -188,13 +232,23 @@ describe('payment filtering', () => {
   it('returns only paid payments', () => {
     expect(filterPayments(state.payments, 'paid').every((p) => p.status === 'paid')).toBe(true)
   })
+  it('marks a pending payment as paid', () => {
+    const pending = state.payments.find((p) => p.status === 'pending')!
+    const result = mustSucceed(markPaymentPaid(state, pending.id))
+    expect(result.state.payments.find((p) => p.id === pending.id)!.status).toBe('paid')
+  })
+  it('rejects marking an already paid payment', () => {
+    const paid = state.payments.find((p) => p.status === 'paid')!
+    const result = mustFail(markPaymentPaid(state, paid.id))
+    expect(result.state).toBe(state)
+  })
 })
 
 describe('seed integrity', () => {
   const state = makeSeedState()
-  it('has two demo roles and an active membership for the demo member', () => {
-    expect(authenticate(state, 'member@sallefit.app', 'demo1234')?.role).toBe('member')
-    expect(authenticate(state, 'staff@sallefit.app', 'demo1234')?.role).toBe('staff')
+  it('has member and staff accounts and an active membership for the seeded member', () => {
+    expect(authenticate(state, 'member@sallefit.app', 'sallefit2026')?.role).toBe('member')
+    expect(authenticate(state, 'staff@sallefit.app', 'sallefit2026')?.role).toBe('staff')
     expect(state.users.find((u) => u.id === MEMBER)?.activePlanId).toBeTruthy()
   })
   it('has a full class and a class with room', () => {

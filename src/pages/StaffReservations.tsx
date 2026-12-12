@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, ClipboardList, Info, Tickets } from 'lucide-react'
+import { ArrowRight, Info, Tickets } from 'lucide-react'
 import { Badge, EmptyState, PageHeader } from '../components/ui'
 import { useApp } from '../store/AppStore'
 import { formatClassDate, formatDate, formatTimeRange } from '../lib/format'
@@ -25,25 +25,13 @@ export function StaffReservations() {
     <div className="page">
       <PageHeader
         title="Class reservations"
-        description="Every class place booked through a member account."
+        description="Member bookings across this week's studio schedule."
         actions={
           <Link to="/staff" className="btn btn--secondary">
             Back to overview
           </Link>
         }
       />
-
-      <div className="notice notice--neutral">
-        <ClipboardList size={18} aria-hidden />
-        <div>
-          <strong>Secondary feature · Should-have</strong>
-          <p>
-            The reservations overview is classified as Should-have in the SALLEFIT backlog. It is
-            included here as a clearly marked secondary view, not part of the MVP must-have set.
-          </p>
-        </div>
-        <Badge tone="neutral">Should-have</Badge>
-      </div>
 
       {rows.length === 0 ? (
         <EmptyState
@@ -109,17 +97,16 @@ export function StaffReservations() {
       <div className="info-block">
         <Info size={18} aria-hidden />
         <p>
-          Booked counts on each class include front-desk sign-ups. This demo lists only reservations
-          created through member accounts.
+          Class fill totals include both online member bookings and walk-in sign-ups logged at
+          reception.
         </p>
       </div>
 
       <p className="page-note">
-        Capacity is enforced at booking time. This overview is read-only and does not change class
-        capacity.
+        Capacity is enforced automatically when members book or cancel spots.
       </p>
       <Link to="/staff/payments" className="text-link text-link--sm">
-        Go to payments <ArrowRight size={15} aria-hidden />
+        Go to billing & requests <ArrowRight size={15} aria-hidden />
       </Link>
     </div>
   )

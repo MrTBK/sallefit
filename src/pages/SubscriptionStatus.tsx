@@ -130,10 +130,10 @@ export function SubscriptionStatus() {
                     </p>
                     <p className="request-row__note">
                       {request.status === 'pending'
-                        ? 'Waiting for gym staff to review. Status changes are handled outside this prototype.'
+                        ? 'Waiting for front-desk staff to review your request.'
                         : request.status === 'approved'
-                          ? 'Approved by gym staff. The plan is active on this account.'
-                          : 'This request was not approved. Speak to the front desk for the next step.'}
+                          ? 'Approved by gym staff. The plan is active on your account.'
+                          : 'This request was not approved. Speak to reception for next steps.'}
                     </p>
                   </div>
                   <Link to={`/member/plans/${request.planId}`} className="request-row__link">
@@ -147,8 +147,7 @@ export function SubscriptionStatus() {
       </section>
 
       <p className="page-note">
-        Request status values in this prototype: pending, approved, rejected. Payment records are
-        managed separately by staff.
+        Membership payments are settled at the club desk and recorded in your billing history.
       </p>
     </div>
   )

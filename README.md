@@ -1,126 +1,144 @@
 # SalleFit
 
-Interactive prototype of a gym member-service and operations platform. Three modules: memberships and payments, group classes and reservations, gym occupancy. Two roles: member and manager/staff.
+Gym member portal and front-desk operations web application built with React, TypeScript, and Vite. A slide deck for the project is included in `SalleFit_Presentation_v2.html` and opens directly in any browser.
 
-Built from `SalleFit_Prototype_Prompt.txt` and the SALLEFIT Jira backlog in `SalleFit_Project_Presentation.pptx`. Nothing beyond that scope is presented as a working feature.
+## Prerequisites
 
-## Run it
+- Node.js 20 LTS or newer (includes `npm`), available from https://nodejs.org/
+- Git, or download the repository as a ZIP archive from GitHub and extract it
 
-Requires Node 20 or newer.
+Verify Node.js is installed in a terminal:
+
+```text
+node -v
+npm -v
+```
+
+## Running on Windows
+
+### Option 1: Double-click the Windows launcher
+
+1. Extract or clone the repository into a folder.
+2. Double-click `run.bat` in File Explorer (or run `.\run.bat` from Command Prompt or PowerShell).
+3. Wait for dependencies to install and the production bundle to build.
+4. Open `http://localhost:4173` in a browser.
+5. Press `Ctrl+C` in the terminal window to stop the server.
+
+To use a different port in Command Prompt:
+
+```bat
+set PORT=8080
+run.bat
+```
+
+To use a different port in PowerShell:
+
+```powershell
+$env:PORT = "8080"
+.\run.bat
+```
+
+### Option 2: Run the development server in PowerShell or Command Prompt
+
+Open PowerShell or Command Prompt inside the project folder and run each line:
+
+```powershell
+npm install
+npm run dev
+```
+
+Vite prints a local URL, usually `http://localhost:5173`. Open that URL in a browser.
+
+To build and preview the production bundle manually:
+
+```powershell
+npm install
+npm run build
+npm run preview
+```
+
+Then open `http://localhost:4173`.
+
+### Windows troubleshooting
+
+- If `node` or `npm` is not recognized after installing Node.js, close and reopen PowerShell or Command Prompt so `PATH` refreshes.
+- Windows PowerShell 5.1 does not support `&&` between commands. Run commands on separate lines as shown above.
+- If `vite` reports that port 4173 is already in use, stop the previous terminal or pass a different port with `npx vite preview --port 8080`.
+- `run.sh` is for Linux and macOS shells only. On Windows, use `run.bat` or the `npm` commands above unless you are running inside Git Bash or WSL.
+
+## Running on Linux or macOS
+
+Build and serve the production bundle on port 4173:
+
+```bash
+./run.sh
+```
+
+Or pass a custom port:
+
+```bash
+PORT=8080 ./run.sh
+```
+
+For hot-reloading development mode:
 
 ```bash
 npm install
-npm run dev          # http://localhost:5173
+npm run dev
 ```
 
-Production check:
+## Sample accounts
 
-```bash
-npm run build        # type check + static build into dist/
-npm run preview -- --port 4173
-```
+Sign in at `/#/login` with either account below, or expand the Sample accounts panel on the sign-in form:
 
-Tests:
-
-```bash
-npm test             # 28 domain unit tests
-node tests/e2e.mjs   # browser journey; needs the preview server on :4173
-```
-
-The E2E script needs Playwright's Chromium once: `npx playwright install chromium`.
-
-## Demo accounts
-
-| Role | Email | Password | Seeded state |
+| Role | Email | Password | Profile |
 | --- | --- | --- | --- |
-| Member | `member@sallefit.app` | `demo1234` | Camille Martin, Premium active, one existing reservation |
-| Staff | `staff@sallefit.app` | `demo1234` | Thomas Bernard, manager |
+| Member | `member@sallefit.app` | `sallefit2026` | Camille Martin, active Premium plan, Yoga Flow booked |
+| Staff | `staff@sallefit.app` | `sallefit2026` | Thomas Bernard, club manager |
 
-Both cards on the sign-in page fill the form in one click. Registration is open and creates member accounts only; staff accounts are provisioned.
+You can restore the initial club data at any time from Account settings in the sidebar footer.
 
-`Reset demo data` in the sidebar of the signed-in app restores the seed and signs out. All state lives in `localStorage` under `sallefit.state.v3`.
+## Implemented modules
 
-## What each role can do
+- Public club landing page (`/`): live floor headcount, upcoming studio schedule, membership pricing tiers, and club hours.
+- Member portal (`/#/member`): registration with inline validation and case-insensitive email uniqueness, plan browsing and subscription requests, class schedule filtering by discipline (Yoga, Spinning, HIIT, Pilates), capacity-checked spot reservation and cancellation, and live floor occupancy.
+- Staff workspace (`/#/staff`): pending membership request queue with Approve and Decline actions, payment ledger with All, Pending, and Paid filters plus Mark paid settlement, manual floor occupancy updates with timestamp and staff attribution, and class reservation rosters.
 
-Member:
+## Project structure
 
-1. Register with name, email and password, then land on the plan catalogue.
-2. Browse plans and open a plan detail page with price, duration and benefits.
-3. Send a subscription request and follow its status on the subscription page.
-4. Browse group classes grouped by day, filter by discipline.
-5. Open a class, see capacity and remaining places, reserve a place, see the confirmed state.
-6. View their reservations. Cancellation is out of scope and not shown.
-7. View live gym occupancy, crowd level and last update time.
+- `src/lib/domain.ts`: pure state transitions and business rules (registration validation, authentication, subscription approval, class booking, reservation cancellation, occupancy updates).
+- `src/data/seed.ts`: initial members, plans, group classes, payments, and occupancy seed data.
+- `src/store/AppStore.tsx`: React context provider backed by `localStorage` (`sallefit.state.v3`).
+- `src/pages/`: public, member, and staff routes isolated by `RequireRole` in `src/App.tsx`.
+- `src/components/`: shared layout shell, navigation header, confirmation dialogs, and spotlight cards.
+- `tests/`: Vitest unit tests (`domain.test.ts`) and Playwright end-to-end tests (`e2e.mjs`).
+- `run.bat` and `run.sh`: single-command build and preview launchers for Windows and Unix shells.
+- `SalleFit_Presentation_v2.html`: standalone HTML project presentation.
 
-Manager/staff:
+## Verification
 
-1. Staff dashboard with pending payments, current occupancy, today's classes and the secondary reservations panel.
-2. Payments table with All / Pending / Paid filters and a pending total.
-3. Occupancy management: whole-number input validated from 0 to the room capacity, saved with staff name and timestamp.
-4. Reservations overview, explicitly labelled Should-have / secondary.
+Run the unit test suite and TypeScript plus Vite production build:
 
-Role guards sit in `src/App.tsx`. A member hitting a staff URL is redirected to the member home, and the reverse. The signed-out state redirects to sign-in.
-
-## Requirement checklist
-
-| ID | Requirement | State |
-| --- | --- | --- |
-| R1 | Registration with name, email, password and inline validation | Done |
-| R2 | Case-insensitive unique email | Done |
-| R3 | Login with invalid-credential error | Done |
-| R4 | Plan catalogue with name, price, duration, benefits | Done |
-| R5 | Subscription request stored with status, visible to the member | Done |
-| R6 | Class listing with date, time, availability | Done |
-| R7 | Class detail with capacity, booked, remaining, instructor, description | Done |
-| R8 | Booking increments booked count and creates a reservation | Done |
-| R9 | Full class disables the action and explains why; domain guard rejects anyway | Done |
-| R10 | Member occupancy view with headcount, capacity, crowd level, timestamp | Done |
-| R11 | Staff occupancy input with 0..capacity integer validation | Done |
-| R12 | Occupancy update appears immediately in the member view | Done |
-| R13 | Payment monitoring with member, amount, date, plan, status | Done |
-| R14 | All / Pending / Paid filters | Done |
-| R15 | Staff reservations overview marked secondary / Should-have | Done |
-| R16 | localStorage persistence and Reset demo data | Done |
-| R17 | Responsive at 360, 768 and 1280 px | Done |
-
-## Assumptions
-
-- Demo only. Passwords are stored in plain text in `localStorage`; a real build would use a backend and hashed credentials.
-- One active plan per member, and at most one pending subscription request at a time. Sending a second request while one is pending is blocked with an explanation.
-- New registrations are members. Staff accounts are seeded, not self-service.
-- Subscription requests stay `pending`. There is no staff approval screen because the backlog does not define one; the member-facing status view is the deliverable.
-- Classes are generated relative to the current date so the demo does not go stale after a few days.
-- Staff reservation counts on the dashboard include front-desk sign-ups that are not individual app reservations; the reservations page says so.
-- Payments are records to monitor. No card entry, no gateway, no refunds.
-
-## Limitations and out of scope
-
-- No payment gateway or card processing.
-- No automatic occupancy detection. Headcount is entered by staff; no sensors or cameras.
-- No backend, database, hosting or API design. Persistence is browser-local and per-browser.
-- No member cancellation of a booking, no waitlist, no recurring class series.
-- No subscription approval or rejection workflow for staff.
-- No trainer payroll, inventory, or native mobile app.
-- Accessibility is handled at the component level (labels, focus rings, roles, reduced-motion support) but has not been through a formal audit.
-- Seeded dates are relative to first load. If the stored state is old, use Reset demo data.
-
-## Structure
-
-```
-src/
-  App.tsx               Routes and role guards
-  types.ts              Domain models
-  data/seed.ts          Seeded users, plans, classes, payments, occupancy
-  lib/domain.ts         Pure rules: registration, booking, subscription, occupancy, filters
-  lib/format.ts         Money, date and occupancy formatting
-  store/AppStore.tsx    State, persistence, actions, toasts
-  components/           App shell, brand, UI primitives, dialogs
-  pages/                Public, member and staff screens
-  styles/               Tokens, layout and responsive CSS
-tests/domain.test.ts    Unit tests
-tests/e2e.mjs           Browser journey for both roles
+```text
+npm test
+npm run build
 ```
 
-## Design notes
+To run the Playwright browser end-to-end suite (`tests/e2e.mjs`), install Chromium once, start the preview server on port 4173 in one terminal, and run the test script in a second terminal:
 
-Light theme on a warm off-white surface, charcoal-teal ink, one teal accent, amber for pending and red for danger. Sora for display type, Inter for text, both self-hosted through Fontsource. Desktop uses a fixed dark sidebar; below 980 px it becomes a top bar and drawer. The occupied state, empty state and error state each have their own copy rather than a generic placeholder.
+```text
+npx playwright install chromium
+npm run preview
+```
+
+In a second terminal:
+
+```text
+node tests/e2e.mjs
+```
+
+Screenshots generated during the E2E run are saved to your system temporary directory (`sallefit-e2e-shots`).
+
+## Scope and limitations
+
+All application state is stored in browser `localStorage` (`sallefit.state.v3`) with no backend API or database. Changes persist per browser profile and reset when you select Restore initial club data or clear site storage.

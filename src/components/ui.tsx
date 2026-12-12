@@ -1,4 +1,4 @@
-import { useId, type InputHTMLAttributes, type ReactNode } from 'react'
+import { useId, useRef, type InputHTMLAttributes, type MouseEvent, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import type { LucideIcon } from 'lucide-react'
 import { initials } from '../lib/format'
@@ -143,12 +143,12 @@ export function StatCard({
   )
   if (to) {
     return (
-      <Link to={to} className={`stat stat--${tone} stat--link`}>
+      <Link to={to} className={`stat stat--${tone} stat--link spotlight-surface`}>
         {content}
       </Link>
     )
   }
-  return <div className={`stat stat--${tone}`}>{content}</div>
+  return <div className={`stat stat--${tone} spotlight-surface`}>{content}</div>
 }
 
 export function Meter({
@@ -177,6 +177,32 @@ export function Meter({
   )
 }
 
-export function DemoNote({ children = 'Demonstration data. No real personal or payment information is used.' }: { children?: ReactNode }) {
-  return <p className="demo-note">{children}</p>
+export function SpotlightCard({
+  children,
+  className = '',
+  dark = false,
+}: {
+  children: ReactNode
+  className?: string
+  dark?: boolean
+}) {
+  const ref = useRef<HTMLDivElement>(null)
+
+  const handleMove = (event: MouseEvent<HTMLDivElement>) => {
+    const el = ref.current
+    if (!el) return
+    const rect = el.getBoundingClientRect()
+    el.style.setProperty('--mouse-x', `${event.clientX - rect.left}px`)
+    el.style.setProperty('--mouse-y', `${event.clientY - rect.top}px`)
+  }
+
+  return (
+    <div
+      ref={ref}
+      onMouseMove={handleMove}
+      className={`spotlight-card${dark ? ' spotlight-card--dark' : ''} ${className}`.trim()}
+    >
+      {children}
+    </div>
+  )
 }

@@ -1,11 +1,17 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, CalendarDays, Clock, MapPin, Ticket, Users } from 'lucide-react'
+import { ArrowRight, CalendarDays, Clock, MapPin, Ticket, Users, XCircle } from 'lucide-react'
 import { Badge, PageHeader } from '../components/ui'
+import { ConfirmDialog } from '../components/ConfirmDialog'
 import { useApp } from '../store/AppStore'
+import { useToast } from '../components/Toast'
 import { formatClassDate, formatDate, formatTimeRange } from '../lib/format'
 
 export function MyReservations() {
-  const { state, user } = useApp()
+  const { state, user, actions } = useApp()
+  const { push } = useToast()
+  const [cancellingId, setCancellingId] = useState<string | null>(null)
+
   if (!user) return null
 
   const entries = state.reservations
@@ -21,11 +27,28 @@ export function MyReservations() {
       `${a.session.date}T${a.session.startTime}`.localeCompare(`${b.session.date}T${b.session.startTime}`),
     )
 
+  const targetEntry = cancellingId ? entries.find((e) => e.reservation.id === cancellingId) : null
+
+  const handleConfirmCancel = () => {
+    if (!targetEntry) return
+    const result = actions.cancelBooking(targetEntry.reservation.id)
+    setCancellingId(null)
+    if (!result.ok) {
+      push('error', 'Could not cancel reservation', result.error)
+      return
+    }
+    push(
+      'info',
+      'Reservation cancelled.',
+      `Your spot in ${targetEntry.session.name} is now open for another member.`,
+    )
+  }
+
   return (
     <div className="page">
       <PageHeader
         title="My reservations"
-        description="Every class place booked on this account."
+        description="Upcoming studio sessions booked on your account."
         actions={
           <Link to="/member/classes" className="btn btn--primary">
             <CalendarDays size={17} aria-hidden />
@@ -53,8 +76,8 @@ export function MyReservations() {
           </div>
           <ul className="reservation-list">
             {entries.map(({ reservation, session }) => (
-              <li key={reservation.id}>
-                <Link to={`/member/classes/${session.id}`} className="reservation-row">
+              <li key={reservation.id} className="reservation-row-wrap">
+                <Link to={`/member/classes/${session.id}`} className="reservation-row-link">
                   <div className="reservation-row__date">
                     <span>{formatClassDate(session.date)}</span>
                     <strong>{formatDate(session.date)}</strong>
@@ -71,8 +94,24 @@ export function MyReservations() {
                     </p>
                   </div>
                   <Badge tone="success">Confirmed</Badge>
-                  <ArrowRight size={18} aria-hidden />
                 </Link>
+                <div className="reservation-row__actions">
+                  <button
+                    type="button"
+                    className="btn btn--secondary btn--sm"
+                    onClick={() => setCancellingId(reservation.id)}
+                  >
+                    <XCircle size={15} aria-hidden />
+                    Cancel
+                  </button>
+                  <Link
+                    to={`/member/classes/${session.id}`}
+                    className="icon-btn"
+                    aria-label={`View ${session.name} details`}
+                  >
+                    <ArrowRight size={17} aria-hidden />
+                  </Link>
+                </div>
               </li>
             ))}
           </ul>
@@ -80,9 +119,21 @@ export function MyReservations() {
       )}
 
       <p className="page-note">
-        Cancelling a reservation is not part of this prototype. Contact the front desk if you cannot
-        attend.
+        Free up your spot anytime if your plans change so another member can join the class.
       </p>
+
+      <ConfirmDialog
+        open={Boolean(targetEntry)}
+        title="Cancel this reservation?"
+        body={
+          targetEntry
+            ? `You are cancelling your spot in ${targetEntry.session.name} (${formatClassDate(targetEntry.session.date)} at ${targetEntry.session.startTime}).`
+            : ''
+        }
+        confirmLabel="Cancel reservation"
+        onConfirm={handleConfirmCancel}
+        onCancel={() => setCancellingId(null)}
+      />
     </div>
   )
 }

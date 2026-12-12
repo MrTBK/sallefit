@@ -11,6 +11,7 @@ import {
   XCircle,
 } from 'lucide-react'
 import { Badge, Meter, PageHeader } from '../components/ui'
+import { ConfirmDialog } from '../components/ConfirmDialog'
 import { useApp } from '../store/AppStore'
 import { useToast } from '../components/Toast'
 import {
@@ -25,6 +26,7 @@ export function ClassDetail() {
   const { push } = useToast()
   const { classId } = useParams()
   const [submitting, setSubmitting] = useState(false)
+  const [confirmCancel, setConfirmCancel] = useState(false)
 
   if (!user) return null
   const session = state.classes.find((c) => c.id === classId)
@@ -40,7 +42,10 @@ export function ClassDetail() {
     )
   }
 
-  const isBooked = state.reservations.some((r) => r.classId === session.id && r.memberId === user.id)
+  const reservation = state.reservations.find(
+    (r) => r.classId === session.id && r.memberId === user.id,
+  )
+  const isBooked = Boolean(reservation)
   const remaining = Math.max(0, session.capacity - session.booked)
   const isFull = remaining === 0
 
@@ -55,7 +60,18 @@ export function ClassDetail() {
         return
       }
       push('success', 'Place reserved.', `${session.name}, ${formatClassDate(session.date)} at ${session.startTime}.`)
-    }, 420)
+    }, 260)
+  }
+
+  const cancel = () => {
+    if (!reservation) return
+    const result = actions.cancelBooking(reservation.id)
+    setConfirmCancel(false)
+    if (!result.ok) {
+      push('error', 'Could not cancel booking', result.error)
+      return
+    }
+    push('info', 'Reservation cancelled.', `Your place in ${session.name} has been released.`)
   }
 
   return (
@@ -127,8 +143,7 @@ export function ClassDetail() {
               label={`${session.booked} of ${session.capacity} places booked`}
             />
             <p className="capacity-panel__note">
-              A reservation is confirmed only while at least one place remains. Capacity is checked
-              again when you press Reserve.
+              Spots are held per member and released immediately if someone cancels.
             </p>
           </section>
         </div>
@@ -151,6 +166,14 @@ export function ClassDetail() {
                 <Ticket size={17} aria-hidden />
                 View my reservations
               </Link>
+              <button
+                type="button"
+                className="btn btn--ghost btn--block"
+                onClick={() => setConfirmCancel(true)}
+              >
+                <XCircle size={16} aria-hidden />
+                Cancel reservation
+              </button>
             </div>
           ) : isFull ? (
             <div className="booking-state booking-state--closed">
@@ -176,12 +199,21 @@ export function ClassDetail() {
                 {submitting ? 'Reserving…' : 'Reserve a place'}
               </button>
               <p className="booking-state__fineprint">
-                One place per member. You can see the reservation under My reservations.
+                One place per member. You can cancel anytime from My reservations.
               </p>
             </div>
           )}
         </aside>
       </div>
+
+      <ConfirmDialog
+        open={confirmCancel}
+        title="Cancel this reservation?"
+        body={`Release your spot in ${session.name} (${formatClassDate(session.date)} at ${session.startTime})?`}
+        confirmLabel="Cancel reservation"
+        onConfirm={cancel}
+        onCancel={() => setConfirmCancel(false)}
+      />
     </div>
   )
 }

@@ -108,8 +108,8 @@ export function StaffOccupancy() {
           <div className="info-block">
             <Info size={18} aria-hidden />
             <p>
-              Occupancy is a manual staff entry. This prototype does not use cameras, sensors or
-              automatic people counting.
+              Enter the current floor count observed at reception. Member screens update immediately
+              with the new headcount and timestamp.
             </p>
           </div>
         </section>

@@ -37,15 +37,15 @@ export function Register() {
           <section className="auth__form" aria-labelledby="register-title">
             <h1 id="register-title">Create your member account.</h1>
             <p className="auth__lede">
-              One account for memberships, class reservations and the occupancy check before you
-              travel to the gym.
+              One account for memberships, studio class bookings, and checking gym floor occupancy
+              before you arrive.
             </p>
 
             <form onSubmit={submit} noValidate>
               <TextField
                 label="Full name"
                 autoComplete="name"
-                placeholder="Ada Lovelace"
+                placeholder="Camille Martin"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 error={errors.name}
@@ -58,7 +58,7 @@ export function Register() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 error={errors.email}
-                hint="Used to sign in. It must not already be registered."
+                hint="Used to sign in and manage your reservations."
               />
               <TextField
                 label="Password"
@@ -80,15 +80,15 @@ export function Register() {
               Already have an account? <Link to="/login">Sign in</Link>
             </p>
             <p className="auth__fineprint">
-              <ShieldCheck size={15} aria-hidden /> Registration creates a member account. Staff
-              accounts are provisioned by the gym. Demo data stays in this browser.
+              <ShieldCheck size={15} aria-hidden /> New signups create a member profile. Club staff
+              accounts are provisioned by management.
             </p>
           </section>
 
           <aside className="auth__aside auth__aside--register" aria-labelledby="register-aside-title">
             <div>
-              <h2 id="register-aside-title">What you can do next</h2>
-              <p>Your account starts empty. The first step is choosing a membership plan.</p>
+              <h2 id="register-aside-title">What happens next</h2>
+              <p>Once registered, you can select your membership tier and start booking.</p>
             </div>
 
             <ul className="aside-steps">
@@ -98,7 +98,7 @@ export function Register() {
                 </span>
                 <div>
                   <strong>Request a plan</strong>
-                  <p>Submit a subscription request and follow its status from your dashboard.</p>
+                  <p>Pick Basic, Premium, or Annual and track reception approval from your dashboard.</p>
                 </div>
               </li>
               <li>
@@ -106,8 +106,8 @@ export function Register() {
                   <CalendarDays size={20} aria-hidden />
                 </span>
                 <div>
-                  <strong>Reserve a class</strong>
-                  <p>Book any group class with places remaining. Full classes stay closed.</p>
+                  <strong>Reserve classes</strong>
+                  <p>Book open places across Yoga, Spinning, HIIT, and Pilates sessions.</p>
                 </div>
               </li>
               <li>
@@ -115,14 +115,14 @@ export function Register() {
                   <Gauge size={20} aria-hidden />
                 </span>
                 <div>
-                  <strong>Check the crowd</strong>
-                  <p>See the staff-entered headcount and the time it was last updated.</p>
+                  <strong>Check floor occupancy</strong>
+                  <p>See live headcount logged by our team before leaving for the club.</p>
                 </div>
               </li>
             </ul>
 
             <p className="auth__aside-note">
-              Looking for the operations side? Use the manager demo on the sign-in page.
+              Looking for staff operations? <Link to="/login" style={{ color: '#8fe9d4', textDecoration: 'underline' }}>Sign in here</Link>.
             </p>
           </aside>
         </div>

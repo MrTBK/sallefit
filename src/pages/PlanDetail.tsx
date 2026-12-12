@@ -87,8 +87,8 @@ export function PlanDetail() {
           <div className="info-block">
             <Info size={18} aria-hidden />
             <p>
-              SalleFit records your subscription request and its status. It does not process card
-              payments or take a deposit in this prototype.
+              Sending this request reserves your plan choice with our reception team. Payment is
+              settled at the front desk once approved.
             </p>
           </div>
         </section>
@@ -160,7 +160,7 @@ export function PlanDetail() {
           )}
 
           <p className="confirm-panel__fineprint">
-            <CreditCard size={15} aria-hidden /> No card details are collected.
+            <CreditCard size={15} aria-hidden /> Settled at reception upon approval.
           </p>
         </aside>
       </div>

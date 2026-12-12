@@ -152,6 +152,105 @@ export function bookClass(
   }
 }
 
+export function cancelReservation(
+  state: AppState,
+  reservationId: string,
+  memberId: string,
+): { ok: true; state: AppState } | { ok: false; error: string; state: AppState } {
+  const existing = state.reservations.find(
+    (r) => r.id === reservationId && r.memberId === memberId,
+  )
+  if (!existing) {
+    return { ok: false, error: 'Reservation not found.', state }
+  }
+
+  return {
+    ok: true,
+    state: {
+      ...state,
+      reservations: state.reservations.filter((r) => r.id !== reservationId),
+      classes: state.classes.map((c) =>
+        c.id === existing.classId ? { ...c, booked: Math.max(0, c.booked - 1) } : c,
+      ),
+    },
+  }
+}
+
+export function decideSubscriptionRequest(
+  state: AppState,
+  requestId: string,
+  decision: 'approved' | 'rejected',
+  now = new Date(),
+): { ok: true; state: AppState } | { ok: false; error: string; state: AppState } {
+  const target = state.requests.find((r) => r.id === requestId)
+  if (!target) {
+    return { ok: false, error: 'Subscription request not found.', state }
+  }
+  if (target.status !== 'pending') {
+    return { ok: false, error: 'This request has already been reviewed.', state }
+  }
+
+  const plan = state.plans.find((p) => p.id === target.planId)
+  if (decision === 'approved' && !plan) {
+    return { ok: false, error: 'Selected plan is no longer available.', state }
+  }
+
+  const decidedAt = now.toISOString()
+  const nextRequests = state.requests.map((r) =>
+    r.id === requestId ? { ...r, status: decision, decidedAt } : r,
+  )
+
+  if (decision === 'rejected') {
+    return { ok: true, state: { ...state, requests: nextRequests } }
+  }
+
+  const approvedPlan = plan!
+  const billingLabel = approvedPlan.billing === 'year' ? 'yearly' : 'monthly'
+  const newPayment: Payment = {
+    id: `pay-${now.getTime()}-${Math.random().toString(36).slice(2, 6)}`,
+    memberId: target.memberId,
+    planName: `${approvedPlan.name} · ${billingLabel}`,
+    amount: approvedPlan.price,
+    date: decidedAt,
+    status: 'pending',
+  }
+
+  return {
+    ok: true,
+    state: {
+      ...state,
+      requests: nextRequests,
+      users: state.users.map((u) =>
+        u.id === target.memberId ? { ...u, activePlanId: approvedPlan.id } : u,
+      ),
+      payments: [newPayment, ...state.payments],
+    },
+  }
+}
+
+export function markPaymentPaid(
+  state: AppState,
+  paymentId: string,
+): { ok: true; state: AppState } | { ok: false; error: string; state: AppState } {
+  const existing = state.payments.find((p) => p.id === paymentId)
+  if (!existing) {
+    return { ok: false, error: 'Payment record not found.', state }
+  }
+  if (existing.status === 'paid') {
+    return { ok: false, error: 'Payment is already marked as paid.', state }
+  }
+
+  return {
+    ok: true,
+    state: {
+      ...state,
+      payments: state.payments.map((p) =>
+        p.id === paymentId ? { ...p, status: 'paid' } : p,
+      ),
+    },
+  }
+}
+
 export function updateOccupancy(
   state: AppState,
   rawCount: string,

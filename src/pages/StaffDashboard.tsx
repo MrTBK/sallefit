@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
+  BadgeCheck,
   CalendarDays,
-  ClipboardList,
   Clock,
   Gauge,
   Ticket,
@@ -16,7 +16,8 @@ import { crowdCopy, formatMoney, formatRelative } from '../lib/format'
 
 export function StaffDashboard() {
   const { state } = useApp()
-  const pending = state.payments.filter((p) => p.status === 'pending')
+  const pendingPayments = state.payments.filter((p) => p.status === 'pending')
+  const pendingRequests = state.requests.filter((r) => r.status === 'pending')
   const activeMembers = state.users.filter((u) => u.role === 'member' && u.activePlanId)
   const today = new Date()
   const todayIso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(
@@ -37,11 +38,11 @@ export function StaffDashboard() {
     <div className="page">
       <PageHeader
         title="Staff overview"
-        description="What needs attention before the next shift starts."
+        description="Front-desk operations, pending approvals, and floor headcount."
         actions={
           <>
             <Link to="/staff/payments" className="btn btn--secondary">
-              Review payments
+              Billing & requests
             </Link>
             <Link to="/staff/occupancy" className="btn btn--primary">
               <Gauge size={17} aria-hidden />
@@ -63,22 +64,24 @@ export function StaffDashboard() {
         <StatCard
           icon={Wallet}
           label="Pending payments"
-          value={pending.length}
+          value={pendingPayments.length}
           meta={`${formatMoney(totalUnpaid(state.payments))} outstanding`}
-          tone={pending.length > 0 ? 'warning' : 'plain'}
+          tone={pendingPayments.length > 0 ? 'warning' : 'plain'}
           to="/staff/payments"
         />
         <StatCard
-          icon={Users}
-          label="Members"
-          value={state.users.filter((u) => u.role === 'member').length}
-          meta={`${activeMembers.length} with an active plan`}
+          icon={BadgeCheck}
+          label="Plan requests"
+          value={pendingRequests.length}
+          meta={`${activeMembers.length} active members`}
+          tone={pendingRequests.length > 0 ? 'warning' : 'plain'}
+          to="/staff/payments"
         />
         <StatCard
           icon={CalendarDays}
-          label="App reservations"
+          label="Class bookings"
           value={appReservations}
-          meta="Across all upcoming classes"
+          meta="Across upcoming sessions"
           to="/staff/reservations"
         />
       </div>
@@ -88,15 +91,15 @@ export function StaffDashboard() {
           <div className="panel-head">
             <h2>Payments needing attention</h2>
             <Link to="/staff/payments" className="panel-head__link">
-              All payments <ArrowRight size={15} aria-hidden />
+              All billing <ArrowRight size={15} aria-hidden />
             </Link>
           </div>
 
-          {pending.length === 0 ? (
+          {pendingPayments.length === 0 ? (
             <p className="muted-copy">No pending payments. Every recorded payment is marked paid.</p>
           ) : (
             <ul className="pending-list">
-              {pending.map((payment) => {
+              {pendingPayments.map((payment) => {
                 const member = state.users.find((u) => u.id === payment.memberId)
                 return (
                   <li key={payment.id}>
@@ -146,7 +149,7 @@ export function StaffDashboard() {
           <div className="panel-head">
             <h2>Today's classes</h2>
             <span className="panel-head__meta">
-              <Ticket size={15} aria-hidden /> {appReservations} app reservations
+              <Ticket size={15} aria-hidden /> {appReservations} active reservations
             </span>
           </div>
           {todayClasses.length === 0 ? (
@@ -177,16 +180,14 @@ export function StaffDashboard() {
         <section className="panel secondary-panel">
           <div className="panel-head">
             <h2>Class reservations</h2>
-            <Badge tone="neutral" icon={ClipboardList}>
-              Should-have
-            </Badge>
+            <Badge tone="neutral">{appReservations} booked</Badge>
           </div>
           <p>
-            The reservation overview is a secondary feature in the backlog. Open it to see every
-            class place booked through member accounts.
+            Review member bookings across all studio sessions and check remaining capacity before
+            classes begin.
           </p>
           <Link to="/staff/reservations" className="text-link">
-            Open reservations overview <ArrowRight size={15} aria-hidden />
+            Open reservations roster <ArrowRight size={15} aria-hidden />
           </Link>
         </section>
       </div>

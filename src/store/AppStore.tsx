@@ -9,6 +9,9 @@ import {
 import {
   authenticate,
   bookClass,
+  cancelReservation,
+  decideSubscriptionRequest,
+  markPaymentPaid,
   submitSubscription,
   updateOccupancy,
   validateRegistration,
@@ -38,7 +41,7 @@ function loadState(): AppState {
       }
     }
   } catch {
-    // Corrupt storage falls back to a clean demo seed.
+    // Corrupt storage falls back to initial club seed.
   }
   return makeSeedState()
 }
@@ -50,9 +53,12 @@ export interface AppActions {
   register: (input: RegistrationInput) => RegisterResult
   login: (email: string, password: string) => LoginResult
   logout: () => void
-  resetDemo: () => void
+  restoreSeed: () => void
   requestSubscription: (planId: string) => { ok: true } | { ok: false; error: string }
+  decideRequest: (requestId: string, decision: 'approved' | 'rejected') => { ok: true } | { ok: false; error: string }
+  markPaid: (paymentId: string) => { ok: true } | { ok: false; error: string }
   reserve: (classId: string) => { ok: true } | { ok: false; error: BookingError; message: string }
+  cancelBooking: (reservationId: string) => { ok: true } | { ok: false; error: string }
   saveOccupancy: (rawCount: string) => { ok: true } | { ok: false; error: string }
 }
 
@@ -71,7 +77,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
     } catch {
-      // Storage can be unavailable in private mode; the demo keeps running in memory.
+      // Storage can be unavailable in private mode; state remains in memory.
     }
   }, [state])
 
@@ -114,7 +120,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
         setState((prev) => ({ ...prev, session: null }))
       },
 
-      resetDemo() {
+      restoreSeed() {
         localStorage.removeItem(STORAGE_KEY)
         setState(makeSeedState())
       },
@@ -127,12 +133,42 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
         return { ok: true }
       },
 
+      decideRequest(requestId, decision) {
+        if (!user || user.role !== 'staff') {
+          return { ok: false, error: 'Only staff can review subscription requests.' }
+        }
+        const result = decideSubscriptionRequest(state, requestId, decision)
+        if (!result.ok) return { ok: false, error: result.error }
+        setState(result.state)
+        return { ok: true }
+      },
+
+      markPaid(paymentId) {
+        if (!user || user.role !== 'staff') {
+          return { ok: false, error: 'Only staff can update payment records.' }
+        }
+        const result = markPaymentPaid(state, paymentId)
+        if (!result.ok) return { ok: false, error: result.error }
+        setState(result.state)
+        return { ok: true }
+      },
+
       reserve(classId) {
         if (!user) {
           return { ok: false, error: 'not-member', message: 'Sign in to reserve a class.' }
         }
         const result = bookClass(state, classId, user.id)
         if (!result.ok) return result
+        setState(result.state)
+        return { ok: true }
+      },
+
+      cancelBooking(reservationId) {
+        if (!user || user.role !== 'member') {
+          return { ok: false, error: 'Sign in as a member to cancel a reservation.' }
+        }
+        const result = cancelReservation(state, reservationId, user.id)
+        if (!result.ok) return { ok: false, error: result.error }
         setState(result.state)
         return { ok: true }
       },

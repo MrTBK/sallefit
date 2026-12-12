@@ -87,8 +87,8 @@ export function MemberOccupancy() {
           <div className="info-block info-block--panel">
             <Info size={18} aria-hidden />
             <p>
-              SalleFit does not count people with cameras or sensors. The number above reflects the
-              last manual staff update.
+              Floor headcount is logged by our reception staff throughout opening hours so members
+              always see the most recent desk count.
             </p>
           </div>
 

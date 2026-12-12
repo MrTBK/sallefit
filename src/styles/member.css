@@ -777,9 +777,14 @@
   font-size: 13px;
   font-weight: 500;
   transition:
-    background-color 0.16s ease,
-    color 0.16s ease,
-    border-color 0.16s ease;
+    background-color 0.16s var(--ease-out),
+    color 0.16s var(--ease-out),
+    border-color 0.16s var(--ease-out),
+    transform 0.14s var(--ease-out);
+}
+
+.chip:active {
+  transform: scale(0.97);
 }
 
 .chip:hover {
@@ -1126,6 +1131,37 @@
 
 .reservation-list li + li {
   margin-top: 10px;
+}
+
+.reservation-row-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  transition: border-color 0.16s var(--ease-out);
+}
+
+.reservation-row-wrap:hover {
+  border-color: var(--line-strong);
+}
+
+.reservation-row-link {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: center;
+}
+
+.reservation-row__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
 }
 
 .reservation-row {

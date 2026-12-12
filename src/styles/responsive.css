@@ -52,6 +52,23 @@
     margin-top: 14px;
   }
 
+  .bento-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .bento-card--wide,
+  .bento-card--narrow {
+    grid-column: span 1;
+  }
+
+  .bento-studio {
+    grid-template-columns: 1fr;
+  }
+
+  .bento-pricing {
+    grid-template-columns: 1fr;
+  }
+
   .module-grid {
     grid-template-columns: 1fr;
   }
@@ -455,6 +472,39 @@
 
   .detail-facts {
     gap: 12px;
+  }
+
+  .reservation-row-wrap {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .reservation-row-link {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .reservation-row-link .badge {
+    justify-self: start;
+  }
+
+  .reservation-row__actions {
+    justify-content: flex-end;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+
+  .request-queue__item {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .request-queue__actions {
+    justify-content: flex-end;
+  }
+
+  .sample-drawer__list {
+    grid-template-columns: 1fr;
   }
 
   .reservation-row {
