@@ -104,6 +104,17 @@ You can restore the initial club data at any time from Account settings in the s
 - Member portal (`/#/member`): registration with inline validation and case-insensitive email uniqueness, plan browsing and subscription requests, class schedule filtering by discipline (Yoga, Spinning, HIIT, Pilates), capacity-checked spot reservation and cancellation, and live floor occupancy.
 - Staff workspace (`/#/staff`): pending membership request queue with Approve and Decline actions, payment ledger with All, Pending, and Paid filters plus Mark paid settlement, manual floor occupancy updates with timestamp and staff attribution, and class reservation rosters.
 
+## Tech stack
+
+| Layer | Technologies |
+| --- | --- |
+| UI and routing | React 19, TypeScript 7, React Router 7 |
+| Build and bundling | Vite 8 |
+| Motion and scroll | GSAP, Lenis |
+| Typography and icons | Fontsource (`Plus Jakarta Sans`, `Sora`, `JetBrains Mono`), Lucide React |
+| State persistence | Pure domain functions (`src/lib/domain.ts`), React Context, `localStorage` |
+| Testing | Vitest (unit), Playwright Chromium (end-to-end) |
+
 ## Project structure
 
 - `src/lib/domain.ts`: pure state transitions and business rules (registration validation, authentication, subscription approval, class booking, reservation cancellation, occupancy updates).

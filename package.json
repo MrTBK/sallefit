@@ -2,6 +2,7 @@
   "name": "sallefit",
   "private": true,
   "version": "1.0.0",
+  "description": "Athletic club member portal and front-desk operations platform built with React 19, TypeScript, Vite, GSAP, and Lenis.",
   "type": "module",
   "scripts": {
     "dev": "vite",
